@@ -62,12 +62,12 @@ export default async function KalenderPage({ searchParams }: PageProps<"/kalende
       <PageHeader
         title="Kalender"
         action={
-          <div className="flex rounded-xl border border-zinc-800 bg-zinc-900 p-0.5 text-sm">
+          <div className="flex rounded-xl border border-loam-800 bg-loam-900 p-0.5 text-sm">
             {(["monat", "woche"] as const).map((v) => (
               <Link
                 key={v}
                 href={href(v, anchor)}
-                className={`rounded-lg px-3 py-1.5 ${view === v ? "bg-zinc-700 font-semibold" : "text-zinc-400"}`}
+                className={`rounded-lg px-3 py-1.5 ${view === v ? "bg-loam-700 font-semibold" : "text-loam-400"}`}
               >
                 {v === "monat" ? "Monat" : "Woche"}
               </Link>
@@ -77,7 +77,7 @@ export default async function KalenderPage({ searchParams }: PageProps<"/kalende
       />
 
       {total === 0 && (
-        <div className="card mb-4 border-orange-900 bg-orange-950/30">
+        <div className="card mb-4 border-signal-900 bg-signal-950/30">
           <p className="mb-3 text-sm">
             Es sind noch keine Einheiten angelegt. Erzeuge den Plan einmalig aus Phasen und Standardwoche.
           </p>
@@ -91,7 +91,7 @@ export default async function KalenderPage({ searchParams }: PageProps<"/kalende
         </Link>
         <div className="text-center">
           <div className="text-lg font-semibold capitalize">{title}</div>
-          {subtitle && <div className="text-xs text-zinc-400">{subtitle}</div>}
+          {subtitle && <div className="text-xs text-loam-400">{subtitle}</div>}
         </div>
         <Link href={href(view, next)} className="btn-ghost p-2" aria-label="Weiter">
           <IconChevronRight />
@@ -134,7 +134,7 @@ function MonthGrid(props: {
   const days = eachDay(from, to);
   return (
     <div className="card p-2">
-      <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-medium text-zinc-500">
+      <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-medium text-loam-500">
         {WEEKDAY_SHORT.map((d) => <div key={d}>{d}</div>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
@@ -155,7 +155,7 @@ function MonthGrid(props: {
               {phase && <span className="absolute inset-x-1 top-0 h-0.5 rounded" style={{ background: phase.color }} />}
               <span
                 className={`text-xs font-semibold ${
-                  d === today ? "flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-zinc-950" : ""
+                  d === today ? "flex h-5 w-5 items-center justify-center rounded-full bg-signal-500 text-loam-950" : ""
                 }`}
               >
                 {Number(d.slice(8))}
@@ -182,14 +182,14 @@ function MonthGrid(props: {
                 {extras
                   .filter((a) => a.local_date === d)
                   .map((a) => (
-                    <span key={a.id} title={`Zusätzlich: ${a.name}`} className="h-2 w-2 rounded-full border border-zinc-400" />
+                    <span key={a.id} title={`Zusätzlich: ${a.name}`} className="h-2 w-2 rounded-full border border-loam-400" />
                   ))}
               </div>
             </Link>
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-zinc-400">
+      <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-loam-400">
         {SESSION_TYPES.filter((t) => t !== "race").map((t) => (
           <span key={t} className="flex items-center gap-1">
             <span className="h-2 w-2 rounded-full" style={{ background: TYPE_COLORS[t] }} />
@@ -201,7 +201,7 @@ function MonthGrid(props: {
           erledigt
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full border border-zinc-400" />
+          <span className="h-2 w-2 rounded-full border border-loam-400" />
           zusätzlich
         </span>
       </div>
@@ -230,10 +230,10 @@ function WeekList(props: {
         return (
           <section
             key={d}
-            className={`card ${d === today ? "border-orange-600" : ""} ${race ? "border-yellow-500 bg-yellow-950/20" : ""}`}
+            className={`card ${d === today ? "border-signal-600" : ""} ${race ? "border-yellow-500 bg-yellow-950/20" : ""}`}
           >
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className={`font-semibold ${d === today ? "text-orange-400" : ""}`}>{formatLong(d).replace(/ \d{4}$/, "")}</h2>
+              <h2 className={`font-semibold ${d === today ? "text-signal-400" : ""}`}>{formatLong(d).replace(/ \d{4}$/, "")}</h2>
               {phase && (
                 <span className="badge" style={{ background: `${phase.color}33`, color: phase.color }}>
                   {phase.kind === "training" ? phase.name.split(" – ")[0] : PHASE_KIND_LABELS[phase.kind]}
@@ -241,15 +241,15 @@ function WeekList(props: {
               )}
             </div>
             {daySessions.length === 0 && dayExtras.length === 0 ? (
-              <p className="text-sm text-zinc-500">{phase?.kind === "pause" ? "Pause" : "Ruhetag"}</p>
+              <p className="text-sm text-loam-500">{phase?.kind === "pause" ? "Pause" : "Ruhetag"}</p>
             ) : (
               <div className="space-y-2">
                 {daySessions.map((s) => (
                   <SessionCard key={s.id} session={s} status={sessionStatus(s, today)} hasOverride={overrideKeys.has(s.slot_key)} override={overrideByKey.get(s.slot_key)} />
                 ))}
                 {dayExtras.map((a) => (
-                  <div key={a.id} className="rounded-xl border border-dashed border-zinc-700 p-3">
-                    <div className="mb-1 text-[11px] font-medium uppercase tracking-wide text-zinc-500">Zusätzliche Aktivität</div>
+                  <div key={a.id} className="rounded-xl border border-dashed border-loam-700 p-3">
+                    <div className="mb-1 text-xs font-medium text-loam-400">Zusätzliche Aktivität</div>
                     <ActivityLine a={a} />
                   </div>
                 ))}

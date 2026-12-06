@@ -27,7 +27,7 @@ function Row({ table, id, children }: { table: string; id?: string; children: Re
     <ActionForm
       action={savePlanRowAction}
       submitLabel={id ? "Speichern" : "Hinzufügen"}
-      className={`rounded-xl border p-3 ${id ? "border-zinc-800 bg-zinc-950/50" : "border-dashed border-zinc-700"}`}
+      className={`rounded-xl border p-3 ${id ? "border-loam-800 bg-loam-950/50" : "border-dashed border-loam-700"}`}
       extraButtons={
         id ? (
           <ActionButton
@@ -50,7 +50,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <section className="card mb-4">
       <h2 className="font-semibold">{title}</h2>
-      {hint && <p className="mb-3 mt-0.5 text-xs text-zinc-500">{hint}</p>}
+      {hint && <p className="mb-3 mt-0.5 text-xs text-loam-500">{hint}</p>}
       <div className={`space-y-3 ${hint ? "" : "mt-3"}`}>{children}</div>
     </section>
   );
@@ -128,9 +128,9 @@ export default async function PlanEditPage() {
     <>
       <PageHeader
         title="Plan bearbeiten"
-        subtitle={<Link href="/einstellungen" className="text-orange-400">← Einstellungen</Link>}
+        subtitle={<Link href="/einstellungen" className="text-signal-400">← Einstellungen</Link>}
       />
-      <div className="card mb-4 text-sm text-zinc-400">
+      <div className="card mb-4 text-sm text-loam-400">
         Jede Änderung erzeugt den Plan automatisch neu. Manuelle Verschiebungen und Absagen aus dem Kalender bleiben
         erhalten.
         <div className="mt-3">
@@ -140,37 +140,37 @@ export default async function PlanEditPage() {
 
       <Section title="Rennen">
         {races.map((r) => <Row key={r.id} table="races" id={r.id}>{raceFields(r)}</Row>)}
-        <details><summary className="cursor-pointer text-sm text-orange-400">+ Rennen hinzufügen</summary><div className="mt-2"><Row table="races">{raceFields()}</Row></div></details>
+        <details><summary className="cursor-pointer text-sm text-signal-400">+ Rennen hinzufügen</summary><div className="mt-2"><Row table="races">{raceFields()}</Row></div></details>
       </Section>
 
       <Section title="Phasen" hint="Training = Standardwoche · Tapering = 50 %, keine Kraft in den letzten 7 Tagen · Erholung = Yoga + lockeres Gravel · Pause/Rennen = keine Einheiten.">
         {phases.map((p) => <Row key={p.id} table="phases" id={p.id}>{phaseFields(p)}</Row>)}
-        <details><summary className="cursor-pointer text-sm text-orange-400">+ Phase hinzufügen</summary><div className="mt-2"><Row table="phases">{phaseFields()}</Row></div></details>
+        <details><summary className="cursor-pointer text-sm text-signal-400">+ Phase hinzufügen</summary><div className="mt-2"><Row table="phases">{phaseFields()}</Row></div></details>
       </Section>
 
       <Section title="Entlastungswochen" hint="Umfang als Faktor, z. B. 0,6 = 60 % der Standarddauer. Gilt nur in Trainingsphasen.">
         {deloads.map((d) => <Row key={d.id} table="deload_weeks" id={d.id}>{deloadFields(d)}</Row>)}
-        <details><summary className="cursor-pointer text-sm text-orange-400">+ Entlastungswoche hinzufügen</summary><div className="mt-2"><Row table="deload_weeks">{deloadFields()}</Row></div></details>
+        <details><summary className="cursor-pointer text-sm text-signal-400">+ Entlastungswoche hinzufügen</summary><div className="mt-2"><Row table="deload_weeks">{deloadFields()}</Row></div></details>
       </Section>
 
       <Section title="Standardwoche" hint="Tage ohne Eintrag sind Ruhetage. Mit „Gültig ab/bis“ lässt sich die Woche ab einem Datum ändern, ohne vergangene Wochen umzuschreiben. Abgelaufene Einträge stehen unten.">
         {[...template].sort((a, b) => Number(isPast(a)) - Number(isPast(b))).map((t) => <Row key={t.id} table="week_template" id={t.id}>{templateFields(t)}</Row>)}
-        <details><summary className="cursor-pointer text-sm text-orange-400">+ Einheit hinzufügen</summary><div className="mt-2"><Row table="week_template">{templateFields()}</Row></div></details>
+        <details><summary className="cursor-pointer text-sm text-signal-400">+ Einheit hinzufügen</summary><div className="mt-2"><Row table="week_template">{templateFields()}</Row></div></details>
       </Section>
 
       <Section title="Manuelle Änderungen" hint="Änderungen, Verschiebungen und Absagen aus dem Kalender. Löschen stellt die ursprüngliche Einheit wieder her.">
-        {overrides.length === 0 && <p className="text-sm text-zinc-500">Keine.</p>}
+        {overrides.length === 0 && <p className="text-sm text-loam-500">Keine.</p>}
         {overrides
           .sort((a, b) => a.slot_key.localeCompare(b.slot_key))
           .map((o) => {
             const [d, type] = o.slot_key.split("|");
             return (
-              <div key={o.id} className="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 p-3 text-sm">
+              <div key={o.id} className="flex items-center justify-between gap-2 rounded-xl border border-loam-800 p-3 text-sm">
                 <div>
                   <div className="font-medium">
                     {SESSION_TYPE_LABELS[type as keyof typeof SESSION_TYPE_LABELS] ?? type} am {formatDate(d)}
                   </div>
-                  <div className="text-xs text-zinc-400">
+                  <div className="text-xs text-loam-400">
                     {o.action === "cancel"
                       ? "abgesagt"
                       : [

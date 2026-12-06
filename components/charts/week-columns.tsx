@@ -59,7 +59,7 @@ export function WeekColumns({ title, unit, columns, rangeLabel }: Props) {
       <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="font-semibold">{title}</span>
         {hasRange && (
-          <span className="flex items-center gap-3 text-xs text-zinc-400">
+          <span className="flex items-center gap-3 text-xs text-loam-400">
             <span className="flex items-center gap-1.5">
               <span className="inline-block h-3 w-2.5 rounded-sm" style={{ background: SERIES }} /> Ist
             </span>
@@ -74,8 +74,8 @@ export function WeekColumns({ title, unit, columns, rangeLabel }: Props) {
         {/* Gitternetz + Achse */}
         {ticks.map((t) => (
           <div key={t} className="pointer-events-none absolute left-9 right-0" style={{ bottom: pct(t) }}>
-            <div className={`border-t ${t === 0 ? "border-zinc-600" : "border-zinc-800"}`} />
-            <span className="absolute -left-9 -translate-y-1/2 text-[10px] tabular-nums text-zinc-500" style={{ width: 32, textAlign: "right" }}>
+            <div className={`border-t ${t === 0 ? "border-loam-600" : "border-loam-800"}`} />
+            <span className="absolute -left-9 -translate-y-1/2 text-[10px] tabular-nums text-loam-500" style={{ width: 32, textAlign: "right" }}>
               {fmt(t, unit).replace(" h", "")}
             </span>
           </div>
@@ -93,7 +93,7 @@ export function WeekColumns({ title, unit, columns, rangeLabel }: Props) {
                 onFocus={() => setActive(c.key)}
                 onBlur={() => setActive(null)}
                 onClick={() => setActive(isActive ? null : c.key)}
-                className="relative flex h-full items-end justify-center outline-none focus-visible:bg-zinc-800/40"
+                className="relative flex h-full items-end justify-center outline-none focus-visible:bg-loam-800/40"
               >
                 {c.rangeMax ? (
                   <span
@@ -111,7 +111,7 @@ export function WeekColumns({ title, unit, columns, rangeLabel }: Props) {
                 />
                 {c.current && c.value > 0 && (
                   <span
-                    className="pointer-events-none absolute text-[11px] font-semibold text-zinc-200"
+                    className="pointer-events-none absolute text-[11px] font-semibold text-loam-200"
                     style={{ bottom: `calc(${pct(c.value)} + 4px)` }}
                   >
                     {fmt(c.value, unit)}
@@ -125,34 +125,34 @@ export function WeekColumns({ title, unit, columns, rangeLabel }: Props) {
         {activeCol && (
           <div
             role="status"
-            className="pointer-events-none absolute top-0 z-10 min-w-36 rounded-lg border border-zinc-700 bg-zinc-950/95 px-3 py-2 text-xs shadow-xl"
+            className="pointer-events-none absolute top-0 z-10 min-w-36 rounded-lg border border-loam-700 bg-loam-950/95 px-3 py-2 text-xs shadow-xl"
             style={{
               left: `calc(36px + (100% - 36px) * ${(columns.indexOf(activeCol) + 0.5) / columns.length})`,
               transform: `translateX(${columns.indexOf(activeCol) < columns.length / 2 ? "-10%" : "-90%"})`,
             }}
           >
-            <div className="mb-1 text-zinc-400">{activeCol.label}{activeCol.current ? " (läuft)" : ""}</div>
+            <div className="mb-1 text-loam-400">{activeCol.label}{activeCol.current ? " (läuft)" : ""}</div>
             {activeCol.details.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4">
-                <span className="text-zinc-400">{k}</span>
-                <span className="font-semibold text-zinc-100">{v}</span>
+                <span className="text-loam-400">{k}</span>
+                <span className="font-semibold text-loam-100">{v}</span>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      <div className="mt-1 grid pl-9 text-center text-[10px] text-zinc-500" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}>
+      <div className="mt-1 grid pl-9 text-center text-[10px] text-loam-500" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}>
         {columns.map((c) => (
-          <span key={c.key} className={c.current ? "font-semibold text-zinc-300" : ""}>{c.label}</span>
+          <span key={c.key} className={c.current ? "font-semibold text-loam-300" : ""}>{c.label}</span>
         ))}
       </div>
 
       <details className="mt-3 text-xs">
-        <summary className="cursor-pointer text-zinc-500">Als Tabelle</summary>
+        <summary className="cursor-pointer text-loam-500">Als Tabelle</summary>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left tabular-nums">
-            <thead className="text-zinc-500">
+            <thead className="text-loam-500">
               <tr>
                 <th className="py-1 pr-3 font-medium">Woche</th>
                 {columns[0]?.details.map(([k]) => <th key={k} className="py-1 pr-3 font-medium">{k}</th>)}
@@ -160,8 +160,8 @@ export function WeekColumns({ title, unit, columns, rangeLabel }: Props) {
             </thead>
             <tbody>
               {columns.map((c) => (
-                <tr key={c.key} className="border-t border-zinc-800">
-                  <td className="py-1 pr-3 text-zinc-400">{c.label}</td>
+                <tr key={c.key} className="border-t border-loam-800">
+                  <td className="py-1 pr-3 text-loam-400">{c.label}</td>
                   {c.details.map(([k, v]) => <td key={k} className="py-1 pr-3">{v}</td>)}
                 </tr>
               ))}

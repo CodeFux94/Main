@@ -42,8 +42,8 @@ export default async function PhaseReportPage({ params }: PageProps<"/berichte/p
         subtitle={`${PHASE_KIND_LABELS[r.phase.kind]} · ${formatDate(r.phase.start_date)} – ${formatDate(r.phase.end_date)}`}
       />
       <div className="mb-4 flex items-center justify-between">
-        <Link href="/berichte" className="text-sm text-orange-400">← Archiv</Link>
-        {r.phase.focus && <span className="text-xs text-zinc-500">Fokus: {r.phase.focus}</span>}
+        <Link href="/berichte" className="text-sm text-signal-400">← Archiv</Link>
+        {r.phase.focus && <span className="text-xs text-loam-500">Fokus: {r.phase.focus}</span>}
       </div>
       {!stored && (
         <div className="card mb-3 border-sky-900 bg-sky-950/30 text-sm text-sky-200">
@@ -90,8 +90,8 @@ export default async function PhaseReportPage({ params }: PageProps<"/berichte/p
               <ul className="space-y-1 text-sm">
                 {missed.map(([type, n]) => (
                   <li key={type} className="flex justify-between">
-                    <span className="text-zinc-300">{SESSION_TYPE_LABELS[type]}</span>
-                    <span className="text-zinc-400">{n}×</span>
+                    <span className="text-loam-300">{SESSION_TYPE_LABELS[type]}</span>
+                    <span className="text-loam-400">{n}×</span>
                   </li>
                 ))}
               </ul>
@@ -101,10 +101,10 @@ export default async function PhaseReportPage({ params }: PageProps<"/berichte/p
       </div>
 
       {r.next && (
-        <section className="card mt-3 border-orange-900/60">
+        <section className="card mt-3 border-signal-900/60">
           <div className="label">Als Nächstes</div>
           <div className="font-semibold">{r.next.name}</div>
-          <div className="text-sm text-zinc-400">ab {formatDate(r.next.start_date)}{r.next.focus ? ` · Fokus: ${r.next.focus}` : ""}</div>
+          <div className="text-sm text-loam-400">ab {formatDate(r.next.start_date)}{r.next.focus ? ` · Fokus: ${r.next.focus}` : ""}</div>
         </section>
       )}
 

@@ -11,9 +11,9 @@ export const TYPE_COLORS: Record<SessionType, string> = {
 };
 
 export const STATUS_CLASSES: Record<SessionStatus, string> = {
-  planned: "bg-zinc-800 text-zinc-300",
+  planned: "bg-loam-800 text-loam-300",
   done: "bg-emerald-950 text-emerald-300",
   shifted: "bg-sky-950 text-sky-300",
   missed: "bg-red-950 text-red-300",
-  cancelled: "bg-zinc-800 text-zinc-500 line-through",
+  cancelled: "bg-loam-800 text-loam-500 line-through",
 };

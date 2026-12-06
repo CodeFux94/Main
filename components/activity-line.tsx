@@ -50,13 +50,13 @@ export function ZoneBar({ zones, className = "" }: { zones: number[] | null; cla
 
 export function ActivityLine({ a, showName = true }: { a: ActivitySummary; showName?: boolean }) {
   return (
-    <div className="text-xs text-zinc-400">
+    <div className="text-xs text-loam-400">
       {showName && (
         <a
           href={`https://www.strava.com/activities/${a.id}`}
           target="_blank"
           rel="noreferrer"
-          className="font-medium text-orange-400 hover:underline"
+          className="font-medium text-signal-400 hover:underline"
         >
           {a.name || sportLabel(a.sport_type)} ↗
         </a>

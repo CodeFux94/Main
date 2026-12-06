@@ -1,10 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Schriften liegen im Repo (kein Abruf bei Google): läuft offline als PWA und im Build ohne Netz.
+const body = localFont({
+  src: "./fonts/instrument-sans-latin-wght-normal.woff2",
+  variable: "--font-body-src",
+  weight: "400 700",
+  display: "swap",
+});
+const display = localFont({
+  src: [
+    { path: "./fonts/barlow-condensed-latin-500-normal.woff2", weight: "500" },
+    { path: "./fonts/barlow-condensed-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/barlow-condensed-latin-700-normal.woff2", weight: "700" },
+  ],
+  variable: "--font-display-src",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "Enduro One 2027", template: "%s · Enduro One 2027" },
@@ -22,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#0e1310",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -31,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="de" className={`${body.variable} ${display.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
         {children}
         <ServiceWorkerRegister />

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  addDays, diffDays, endOfWeek, formatDate, formatMinutes, formatShort, isWithin, isoWeekNumber, startOfWeek, todayISO,
+  addDays, diffDays, endOfWeek, formatDate, formatDayMonth, formatMinutes, formatShort, isoWeekday, isWithin, isoWeekNumber, startOfWeek, todayISO, WEEKDAY_NAMES,
 } from "@/lib/dates";
 import { getActivities, getDeloads, getOverrides, getPhases, getRaces, getSessions, getSettings, requireUser } from "@/lib/data";
 import { phaseForDate, phaseWeek } from "@/lib/plan/generate";
@@ -13,7 +13,7 @@ import { ActivityLine } from "@/components/activity-line";
 import { StatTile } from "@/components/stat-tile";
 import { WeekColumns, type WeekColumn } from "@/components/charts/week-columns";
 import { ZoneDistribution } from "@/components/charts/zone-distribution";
-import { IconFlag } from "@/components/icons";
+import { SeasonTrack } from "@/components/season-track";
 
 const WEEKS = 6;
 const nf = (v: number, d = 0) => v.toLocaleString("de-DE", { maximumFractionDigits: d });
@@ -73,76 +73,138 @@ export default async function DashboardPage() {
     details: details(w),
   });
 
+  const nextRace = races.find((r) => r.end_date >= today);
+  const laterRaces = races.filter((r) => r !== nextRace && r.end_date >= today);
+  const nextDays = nextRace ? diffDays(today, nextRace.start_date) : 0;
+  const nextRunning = nextRace ? isWithin(today, nextRace.start_date, nextRace.end_date) : false;
+  const shortRace = (n: string) => n.replace(/^Enduro One\s+/i, "");
+  const nextSession = upcoming[0];
+
   return (
     <>
-      <PageHeader title="Dashboard" subtitle={`KW ${isoWeekNumber(today)} · ${formatDate(today)}`} />
+      <PageHeader
+        title="Heute"
+        subtitle={`${WEEKDAY_NAMES[isoWeekday(today) - 1]}, ${formatDayMonth(today)}. · KW ${isoWeekNumber(today)}${
+          todayOpen.length > 0 ? ` · ${todayDone} von ${todayOpen.length} erledigt` : ""
+        }${todayMinutes > 0 ? ` · ${formatMinutes(todayMinutes)} aktiv` : ""}`}
+      />
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {races.map((r) => {
-          const days = diffDays(today, r.start_date);
-          const running = isWithin(today, r.start_date, r.end_date);
-          return (
-            <div key={r.id} className="card relative overflow-hidden border-yellow-900/60">
-              <div className="absolute -right-4 -top-4 text-yellow-500/10">
-                <IconFlag width={96} height={96} />
-              </div>
-              <div className="text-xs font-medium uppercase tracking-wide text-yellow-400">{r.name}</div>
-              <div className="mt-1 text-4xl font-black">
-                {running ? "Heute!" : days > 0 ? days : "✓"}
-                {!running && days > 0 && <span className="ml-1 text-base font-semibold text-zinc-400">Tage</span>}
-              </div>
-              <div className="text-xs text-zinc-400">
-                {formatDate(r.start_date)} – {formatDate(r.end_date)}
-                {days > 0 && ` · ${Math.floor(days / 7)} Wochen`}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="card mt-3">
-        <div className="label">Aktuelle Phase</div>
-        {phase ? (
-          <>
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full" style={{ background: phase.color }} />
-              <span className="text-lg font-semibold">{phase.name}</span>
-            </div>
-            <div className="mt-1 text-sm text-zinc-400">
-              {PHASE_KIND_LABELS[phase.kind]} · Woche {phaseWeek(phase, today).week} von {phaseWeek(phase, today).total} ·
-              bis {formatDate(phase.end_date)}
-            </div>
-            {phase.focus && <div className="mt-1 text-sm text-zinc-300">Fokus: {phase.focus}</div>}
-            {deload && (
-              <div className="mt-2 inline-block rounded-lg bg-sky-950 px-2 py-1 text-xs text-sky-300">
-                Entlastungswoche · {Math.round(deload.volume_factor * 100)} % Umfang
-              </div>
+      {todaySessions.length === 0 && todayExtras.length === 0 ? (
+        <div className="rounded-xl bg-loam-900 p-5 ring-1 ring-loam-800">
+          <div className="text-xl font-semibold">Ruhetag</div>
+          <p className="mt-1 text-sm text-loam-400">
+            Heute steht nichts im Plan.
+            {nextSession && (
+              <>
+                {" "}Weiter geht es am <b className="text-loam-100">{formatShort(nextSession.date)}</b> mit „{nextSession.title}“.
+              </>
             )}
-          </>
-        ) : nextPhase ? (
-          <div className="text-sm">
-            Vorbereitung startet am <b>{formatShort(nextPhase.start_date)}</b> mit „{nextPhase.name}“ (in{" "}
-            {diffDays(today, nextPhase.start_date)} Tagen).
-          </div>
-        ) : (
-          <div className="text-sm text-zinc-400">Keine aktive Phase.</div>
-        )}
-      </div>
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {todaySessions.map((s) => (
+            <div key={s.id}>
+              {s.date !== today && <div className="mb-1 text-xs text-loam-500">geplant am {formatShort(s.date)}</div>}
+              <SessionCard session={s} status={sessionStatus(s, today)} hasOverride={overrideKeys.has(s.slot_key)} hero />
+            </div>
+          ))}
+          {todayExtras.map((a) => (
+            <div key={a.id} className="rounded-xl border border-dashed border-loam-700 p-3">
+              <div className="mb-1 text-xs font-medium text-loam-400">Zusätzliche Aktivität</div>
+              <ActivityLine a={a} />
+            </div>
+          ))}
+        </div>
+      )}
 
-      <div className="mb-2 mt-6 flex items-baseline justify-between">
+      {upcoming.length > 0 && (
+        <section className="mt-6" aria-labelledby="next-h">
+          <h2 id="next-h" className="mb-2 text-sm font-semibold text-loam-300">Als Nächstes</h2>
+          <div className="space-y-2">
+            {upcoming.slice(0, 3).map((s) => (
+              <div key={s.id}>
+                <div className="mb-1 text-xs text-loam-500">{formatShort(s.date)}</div>
+                <SessionCard session={s} status={sessionStatus(s, today)} hasOverride={overrideKeys.has(s.slot_key)} compact />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="card mt-6 p-5" aria-labelledby="season-h">
+        <h2 id="season-h" className="sr-only">Saison</h2>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          {nextRace ? (
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="num text-6xl text-yellow-300">{nextRunning ? "Heute" : nextDays}</span>
+                {!nextRunning && <span className="text-base text-loam-300">{nextDays === 1 ? "Tag" : "Tage"} bis {shortRace(nextRace.name)}</span>}
+                {nextRunning && <span className="text-base text-loam-300">{shortRace(nextRace.name)}</span>}
+              </div>
+              <div className="mt-1 text-xs text-loam-400">
+                {formatDate(nextRace.start_date)} – {formatDate(nextRace.end_date)}
+                {nextDays > 6 && ` · noch ${Math.floor(nextDays / 7)} Wochen`}
+              </div>
+            </div>
+          ) : (
+            <div className="text-lg font-semibold">Saison abgeschlossen</div>
+          )}
+          {laterRaces.map((r) => (
+            <div key={r.id} className="text-right text-xs text-loam-400">
+              danach {shortRace(r.name)}
+              <div className="text-loam-200">in {diffDays(today, r.start_date)} Tagen</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-5">
+          <SeasonTrack phases={phases} races={races} deloads={deloads} today={today} />
+        </div>
+
+        <div className="mt-5 border-t border-loam-800 pt-4">
+          {phase ? (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-sm" style={{ background: phase.color }} />
+                <span className="text-lg font-semibold">{phase.name}</span>
+                {deload && (
+                  <span className="badge bg-sky-950 text-sky-300">
+                    Entlastungswoche · {Math.round(deload.volume_factor * 100)} % Umfang
+                  </span>
+                )}
+              </div>
+              <div className="mt-1 text-sm text-loam-400">
+                {PHASE_KIND_LABELS[phase.kind]} · Woche {phaseWeek(phase, today).week} von {phaseWeek(phase, today).total} · bis{" "}
+                {formatDate(phase.end_date)}
+              </div>
+              {phase.focus && <div className="mt-1 text-sm text-loam-200">Fokus: {phase.focus}</div>}
+            </>
+          ) : nextPhase ? (
+            <div className="text-sm">
+              Vorbereitung startet am <b>{formatShort(nextPhase.start_date)}</b> mit „{nextPhase.name}“ (in{" "}
+              {diffDays(today, nextPhase.start_date)} Tagen).
+            </div>
+          ) : (
+            <div className="text-sm text-loam-400">Keine aktive Phase.</div>
+          )}
+        </div>
+      </section>
+
+      <div className="mb-2 mt-8 flex items-baseline justify-between">
         <h2 className="text-lg font-semibold">Diese Woche</h2>
-        <Link href={`/kalender?ansicht=woche&datum=${today}`} className="text-sm text-orange-400">
-          Woche öffnen →
+        <Link href={`/kalender?ansicht=woche&datum=${today}`} className="text-sm font-medium text-signal-400">
+          Woche öffnen
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-loam-800 ring-1 ring-loam-800 md:grid-cols-4">
         <StatTile
           label="Einheiten Soll/Ist"
           value={`${cur.done}/${cur.planned}`}
           sub={cur.missed ? `${cur.missed} verpasst` : cur.planned ? "nichts verpasst" : "keine geplant"}
         >
           {cur.planned > 0 && (
-            <div className="mt-2 h-2 rounded-full bg-[#1c3a63]" role="meter" aria-valuenow={cur.done} aria-valuemin={0} aria-valuemax={cur.planned} aria-label="Erledigte Einheiten">
+            <div className="mt-2 h-1.5 rounded-full bg-[#1c3a63]" role="meter" aria-valuenow={cur.done} aria-valuemin={0} aria-valuemax={cur.planned} aria-label="Erledigte Einheiten">
               <div className="h-full rounded-full bg-[#3987e5]" style={{ width: `${(cur.done / cur.planned) * 100}%` }} />
             </div>
           )}
@@ -157,62 +219,19 @@ export default async function DashboardPage() {
         <StatTile label="Höhenmeter" value={nf(cur.elevation)} unit="hm" delta={deltaPct(cur.elevation, prev.elevation)} />
         <StatTile label="Belastung (TRIMP)" value={nf(cur.trimp)} delta={deltaPct(cur.trimp, prev.trimp)} />
       </div>
-      <p className="mt-1.5 text-[11px] text-zinc-600">Veränderung gegenüber der Vorwoche bis zum gleichen Wochentag</p>
-
-      <div className="card mt-3">
-        <div className="mb-2 flex items-baseline justify-between gap-2">
-          <div className="label mb-0">Heute</div>
-          <div className="text-xs text-zinc-400">
-            {todayOpen.length > 0 && `${todayDone} von ${todayOpen.length} erledigt`}
-            {todayOpen.length > 0 && todayMinutes > 0 && " · "}
-            {todayMinutes > 0 && `${formatMinutes(todayMinutes)} aktiv`}
-          </div>
-        </div>
-        {todaySessions.length === 0 && todayExtras.length === 0 ? (
-          <p className="text-sm text-zinc-500">Ruhetag – nichts geplant.</p>
-        ) : (
-          <div className="space-y-2">
-            {todaySessions.map((s) => (
-              <div key={s.id}>
-                {s.date !== today && <div className="mb-1 text-xs text-zinc-500">geplant am {formatShort(s.date)}</div>}
-                <SessionCard session={s} status={sessionStatus(s, today)} hasOverride={overrideKeys.has(s.slot_key)} />
-              </div>
-            ))}
-            {todayExtras.map((a) => (
-              <div key={a.id} className="rounded-xl border border-dashed border-zinc-800 p-3">
-                <div className="mb-1 text-[11px] font-medium uppercase tracking-wide text-zinc-500">Zusätzliche Aktivität</div>
-                <ActivityLine a={a} />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {upcoming.length > 0 && (
-        <div className="card mt-3">
-          <div className="label mb-2">Als Nächstes</div>
-          <div className="space-y-2">
-            {upcoming.slice(0, 3).map((s) => (
-              <div key={s.id}>
-                <div className="mb-1 text-xs text-zinc-500">{formatShort(s.date)}</div>
-                <SessionCard session={s} status={sessionStatus(s, today)} hasOverride={overrideKeys.has(s.slot_key)} compact />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <p className="mt-1.5 text-[11px] text-loam-500">Veränderung gegenüber der Vorwoche bis zum gleichen Wochentag</p>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <ZoneDistribution title="Zonenverteilung diese Woche" zones={cur.zoneSeconds} bounds={settings} />
         <ZoneDistribution title={`Zonenverteilung letzte ${WEEKS} Wochen`} zones={sixWeekZones} bounds={settings} />
       </div>
 
-      <h2 className="mb-2 mt-6 text-lg font-semibold">Letzte {WEEKS} Wochen</h2>
+      <h2 className="mb-2 mt-8 text-lg font-semibold">Letzte {WEEKS} Wochen</h2>
       <div className="grid gap-3 lg:grid-cols-2">
         <WeekColumns title="Trainingsstunden pro Woche" unit="h" rangeLabel="Soll-Spanne" columns={weeks.map((w) => col(w, w.hours, true))} />
         <WeekColumns title="Belastungstrend (TRIMP pro Woche)" unit="trimp" columns={weeks.map((w) => col(w, w.trimp, false))} />
       </div>
-      <p className="mt-2 text-[11px] text-zinc-600">
+      <p className="mt-2 text-[11px] text-loam-600">
         TRIMP nach Edwards: Minuten je HF-Zone × Faktor 1–5. Ohne Herzfrequenz aus der Dauer geschätzt.
       </p>
     </>

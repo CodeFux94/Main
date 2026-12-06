@@ -9,7 +9,7 @@ export function LoginForm() {
   return (
     <form action={action} className="space-y-4">
       <label className="block">
-        <span className="mb-1 block text-sm text-zinc-400">E-Mail-Adresse</span>
+        <span className="mb-1 block text-sm text-loam-400">E-Mail-Adresse</span>
         <input
           name="email"
           type="email"
@@ -22,7 +22,7 @@ export function LoginForm() {
         />
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm text-zinc-400">Passwort</span>
+        <span className="mb-1 block text-sm text-loam-400">Passwort</span>
         <input name="password" type="password" autoComplete="current-password" required className="input" />
       </label>
       <button disabled={pending} className="btn-primary w-full">

@@ -1,47 +1,84 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-body-src), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-src), "Arial Narrow", ui-sans-serif, sans-serif;
+
+  /* Humus: Neutrale mit grünem Unterton (Waldboden bei Nacht → Kreide) */
+  --color-loam-50: #f6f7f1;
+  --color-loam-100: #eceee6;
+  --color-loam-200: #dbe0d6;
+  --color-loam-300: #bfc7bd;
+  --color-loam-400: #9aa59b;
+  --color-loam-500: #76837a;
+  --color-loam-600: #4e5c53;
+  --color-loam-700: #323e36;
+  --color-loam-800: #222b25;
+  --color-loam-900: #171d19;
+  --color-loam-950: #0e1310;
+
+  /* Streckenmarkierung: Sprühfarbe für Aktion und aktuellen Stand */
+  --color-signal-300: #ffa3c8;
+  --color-signal-400: #ff7db3;
+  --color-signal-500: #ff5c9f;
+  --color-signal-600: #e8407f;
+  --color-signal-950: #3a0f22;
 }
 
 :root {
   color-scheme: dark;
+  --bg: #0e1310;
 }
 
 html,
 body {
-  background: #09090b; /* zinc-950 */
-  color: #f4f4f5; /* zinc-100 */
+  background: var(--bg);
+  color: var(--color-loam-100);
 }
 
 body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+  font-feature-settings: "tnum" 1;
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-signal-400);
+  outline-offset: 2px;
+}
+
+/* Große Zahlen im Stil einer Zeitnahme-Tafel */
+@utility num {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flächen: ein ruhiger Grund, Hierarchie über Tiefe statt Rahmen */
 @utility card {
-  @apply rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4;
+  @apply rounded-xl bg-loam-900 p-4 ring-1 ring-loam-800;
 }
 
 @utility input {
-  @apply w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500;
+  @apply w-full rounded-lg border border-loam-700 bg-loam-950 px-3 py-2.5 text-base text-loam-100 placeholder:text-loam-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50;
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50;
 }
 
 @utility btn-primary {
-  @apply btn bg-orange-500 text-zinc-950 hover:bg-orange-400;
+  @apply btn bg-signal-500 text-loam-950 hover:bg-signal-400;
 }
 
 @utility btn-secondary {
-  @apply btn border border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700;
+  @apply btn bg-loam-800 text-loam-100 ring-1 ring-loam-700 hover:bg-loam-700;
 }
 
 @utility btn-ghost {
-  @apply btn text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100;
+  @apply btn text-loam-400 hover:bg-loam-800 hover:text-loam-100;
 }
 
 @utility btn-danger {
@@ -49,9 +86,18 @@ body {
 }
 
 @utility badge {
-  @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium;
+  @apply inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium;
 }
 
 @utility label {
-  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500;
+  @apply mb-1 block text-xs font-medium text-loam-400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -27,23 +27,23 @@ export default async function BerichtePage() {
       {missingSchema && <div className="card mb-4 text-sm text-amber-400">{REPORTS_MIGRATION_HINT}</div>}
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <Link href={`/berichte/woche/${current}`} className="card block hover:border-zinc-600">
+        <Link href={`/berichte/woche/${current}`} className="card block hover:border-loam-600">
           <div className="label">Laufende Woche</div>
           <div className="font-semibold">Vorschau KW {isoWeekNumber(current)} →</div>
-          <div className="text-xs text-zinc-500">
+          <div className="text-xs text-loam-500">
             {formatDayMonth(current)}–{formatDate(addDays(current, 6))} · Stand jetzt, wird Montag gespeichert
           </div>
         </Link>
         {running && running.kind !== "pause" && (
-          <Link href={`/berichte/phase/${running.id}`} className="card block hover:border-zinc-600">
+          <Link href={`/berichte/phase/${running.id}`} className="card block hover:border-loam-600">
             <div className="label">Laufende Phase</div>
             <div className="font-semibold">Zwischenstand {running.name.split(" – ")[0]} →</div>
-            <div className="text-xs text-zinc-500">bis {formatDate(running.end_date)} · Bericht folgt nach Phasenende</div>
+            <div className="text-xs text-loam-500">bis {formatDate(running.end_date)} · Bericht folgt nach Phasenende</div>
           </Link>
         )}
         <div className="card">
           <div className="label">Archiv</div>
-          <div className="text-sm text-zinc-400">
+          <div className="text-sm text-loam-400">
             {weekly.length} {weekly.length === 1 ? "Wochenreview" : "Wochenreviews"} · {phase.length} {phase.length === 1 ? "Phasenbericht" : "Phasenberichte"}
           </div>
           {!missingSchema && (
@@ -59,16 +59,16 @@ export default async function BerichtePage() {
           <h2 className="mb-2 text-lg font-semibold">Phasenberichte</h2>
           <div className="mb-6 space-y-2">
             {phase.map((p) => (
-              <Link key={p.phase_id} href={`/berichte/phase/${p.phase_id}`} className="card flex items-center gap-3 p-3.5 hover:border-zinc-600">
+              <Link key={p.phase_id} href={`/berichte/phase/${p.phase_id}`} className="card flex items-center gap-3 p-3.5 hover:border-loam-600">
                 <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: p.data.phase.color }} />
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{p.data.phase.name}</div>
-                  <div className="text-xs text-zinc-500">
+                  <div className="text-xs text-loam-500">
                     {formatDate(p.data.phase.start_date)} – {formatDate(p.data.phase.end_date)} · {Math.round(p.data.completion * 100)} % erledigt ·{" "}
                     {nf(p.data.totals.hours, 1)} h
                   </div>
                 </div>
-                <span className="text-zinc-500">→</span>
+                <span className="text-loam-500">→</span>
               </Link>
             ))}
           </div>
@@ -77,7 +77,7 @@ export default async function BerichtePage() {
 
       <h2 className="mb-2 text-lg font-semibold">Wochenreviews</h2>
       {weekly.length === 0 ? (
-        <div className="card text-sm text-zinc-500">
+        <div className="card text-sm text-loam-500">
           Noch keine Berichte. Das erste Wochenreview erscheint am Montag nach der ersten Trainingswoche.
         </div>
       ) : (
@@ -85,22 +85,22 @@ export default async function BerichtePage() {
           {weekly.map((w) => {
             const d = w.data;
             return (
-              <Link key={w.week_start} href={`/berichte/woche/${w.week_start}`} className="card block p-3.5 hover:border-zinc-600">
+              <Link key={w.week_start} href={`/berichte/woche/${w.week_start}`} className="card block p-3.5 hover:border-loam-600">
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="font-semibold">
-                    KW {d.kw} <span className="text-sm font-normal text-zinc-500">{formatDayMonth(d.weekStart)}–{formatDate(d.weekEnd)}</span>
+                    KW {d.kw} <span className="text-sm font-normal text-loam-500">{formatDayMonth(d.weekStart)}–{formatDate(d.weekEnd)}</span>
                   </div>
                   {d.stats.planned > 0 && (
-                    <span className={`badge ${d.stats.done === d.stats.planned ? "bg-emerald-950 text-emerald-300" : "bg-zinc-800 text-zinc-300"}`}>
+                    <span className={`badge ${d.stats.done === d.stats.planned ? "bg-emerald-950 text-emerald-300" : "bg-loam-800 text-loam-300"}`}>
                       {d.stats.done}/{d.stats.planned}
                     </span>
                   )}
                 </div>
-                <div className="mt-0.5 text-xs text-zinc-400">
+                <div className="mt-0.5 text-xs text-loam-400">
                   {d.phase?.name ?? "außerhalb des Plans"}
                   {d.deload ? " · Entlastung" : ""} · {nf(d.stats.hours, 1)} h · {nf(d.stats.elevation)} hm · TRIMP {nf(d.stats.trimp)}
                 </div>
-                <div className="mt-1 truncate text-xs text-zinc-500">✓ {d.highlights[0]}</div>
+                <div className="mt-1 truncate text-xs text-loam-500">✓ {d.highlights[0]}</div>
               </Link>
             );
           })}

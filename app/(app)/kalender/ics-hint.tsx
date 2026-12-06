@@ -14,7 +14,7 @@ export function IcsHint({ token }: { token: string }) {
   return (
     <details className="card mt-4 text-sm">
       <summary className="cursor-pointer font-semibold">Im Apple Kalender abonnieren</summary>
-      <p className="mt-2 text-zinc-400">
+      <p className="mt-2 text-loam-400">
         Tippe auf „Abonnieren“. Auf dem iPhone öffnet sich der Kalender und fragt nach der Bestätigung. Der Kalender
         aktualisiert sich dann automatisch.
       </p>
@@ -29,7 +29,7 @@ export function IcsHint({ token }: { token: string }) {
           {copied ? "Kopiert ✓" : "Link kopieren"}
         </button>
       </div>
-      <p className="mt-2 break-all font-mono text-[11px] text-zinc-500">{https}</p>
+      <p className="mt-2 break-all font-mono text-[11px] text-loam-500">{https}</p>
     </details>
   );
 }

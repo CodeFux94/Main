@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { IconCalendar, IconHome, IconReport, IconSettings, IconTrophy } from "./icons";
 
 const ITEMS = [
-  { href: "/", label: "Dashboard", Icon: IconHome },
+  { href: "/", label: "Heute", Icon: IconHome },
   { href: "/kalender", label: "Kalender", Icon: IconCalendar },
   { href: "/erfolge", label: "Erfolge", Icon: IconTrophy },
   { href: "/berichte", label: "Berichte", Icon: IconReport },
@@ -15,9 +15,15 @@ const ITEMS = [
 export function BottomNav() {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-zinc-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:inset-x-auto md:inset-y-0 md:left-0 md:w-56 md:border-r md:border-t-0 md:pb-0">
+    <nav
+      aria-label="Hauptnavigation"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-loam-800 bg-loam-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:inset-x-auto md:inset-y-0 md:left-0 md:w-56 md:border-r md:border-t-0 md:pb-0"
+    >
       <div className="hidden px-5 pb-6 pt-8 md:block">
-        <div className="text-lg font-bold">Enduro One 2027</div>
+        <div className="num text-3xl text-loam-50">
+          ENDURO <span className="text-signal-500">ONE</span>
+        </div>
+        <div className="mt-1 text-xs text-loam-500">Saison 2027</div>
       </div>
       <ul className="mx-auto flex max-w-xl justify-around md:mx-0 md:max-w-none md:flex-col md:gap-1 md:px-3">
         {ITEMS.map(({ href, label, Icon }) => {
@@ -26,11 +32,15 @@ export function BottomNav() {
             <li key={href} className="flex-1 md:flex-none">
               <Link
                 href={href}
-                className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium md:flex-row md:gap-3 md:rounded-xl md:px-3 md:py-2.5 md:text-sm ${
-                  active ? "text-orange-400 md:bg-zinc-900" : "text-zinc-500 hover:text-zinc-300"
+                aria-current={active ? "page" : undefined}
+                className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium md:flex-row md:gap-3 md:rounded-lg md:px-3 md:py-2.5 md:text-sm ${
+                  active ? "text-loam-50 md:bg-loam-900" : "text-loam-500 hover:text-loam-200"
                 }`}
               >
-                <Icon width={22} height={22} />
+                {active && (
+                  <span className="absolute inset-x-5 top-0 h-[3px] rounded-b bg-signal-500 md:inset-x-auto md:left-0 md:top-2.5 md:h-5 md:w-[3px] md:rounded-r md:rounded-bl-none" />
+                )}
+                <Icon width={22} height={22} className={active ? "text-signal-400" : ""} />
                 <span>{label}</span>
               </Link>
             </li>

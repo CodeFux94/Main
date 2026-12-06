@@ -24,7 +24,7 @@ export function ReportInsights({ highlights, potentials }: { highlights: string[
         <ul className="space-y-2 text-sm">
           {potentials.map((t) => (
             <li key={t} className="flex gap-2">
-              <span className="mt-0.5 shrink-0 text-orange-400" aria-hidden>→</span>
+              <span className="mt-0.5 shrink-0 text-signal-400" aria-hidden>→</span>
               <span>{t}</span>
             </li>
           ))}
@@ -35,21 +35,21 @@ export function ReportInsights({ highlights, potentials }: { highlights: string[
 }
 
 export function SessionTable({ sessions }: { sessions: ReportSession[] }) {
-  if (!sessions.length) return <p className="text-sm text-zinc-500">Keine Einheiten geplant.</p>;
+  if (!sessions.length) return <p className="text-sm text-loam-500">Keine Einheiten geplant.</p>;
   const nf = (v: number, d = 0) => v.toLocaleString("de-DE", { maximumFractionDigits: d });
   return (
-    <ul className="divide-y divide-zinc-800">
+    <ul className="divide-y divide-loam-800">
       {sessions.map((s, i) => (
         <li key={`${s.date}-${s.session_type}-${i}`} className="flex items-start gap-3 py-2">
           <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: TYPE_COLORS[s.session_type] }} aria-hidden />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-xs text-zinc-500">{formatShort(s.date)}</span>
-              <span className={`font-medium ${s.status === "cancelled" ? "line-through text-zinc-500" : ""}`}>{s.title}</span>
+              <span className="text-xs text-loam-500">{formatShort(s.date)}</span>
+              <span className={`font-medium ${s.status === "cancelled" ? "line-through text-loam-500" : ""}`}>{s.title}</span>
               {s.replaced_type && <span className="text-xs text-sky-300">statt {SESSION_TYPE_LABELS[s.replaced_type]}</span>}
             </div>
             {s.activity && (
-              <div className="truncate text-xs text-zinc-400">
+              <div className="truncate text-xs text-loam-400">
                 {s.activity.local_date !== s.date && `am ${formatShort(s.activity.local_date)} · `}
                 {formatMinutes(s.activity.moving_time_s / 60)}
                 {s.activity.distance_m > 100 && ` · ${nf(s.activity.distance_m / 1000, 1)} km`}
@@ -67,15 +67,15 @@ export function SessionTable({ sessions }: { sessions: ReportSession[] }) {
 export function ExtraActivities({ items }: { items: { id: number; name: string; sport_type: string; local_date: string; moving_time_s: number }[] }) {
   if (!items.length) return null;
   return (
-    <div className="mt-3 border-t border-zinc-800 pt-3">
+    <div className="mt-3 border-t border-loam-800 pt-3">
       <div className="label">Zusätzlich</div>
       <ul className="space-y-1 text-sm">
         {items.map((a) => (
-          <li key={a.id} className="flex justify-between gap-2 text-zinc-300">
+          <li key={a.id} className="flex justify-between gap-2 text-loam-300">
             <span className="truncate">
-              <span className="text-xs text-zinc-500">{formatShort(a.local_date)}</span> {a.name || sportLabel(a.sport_type)}
+              <span className="text-xs text-loam-500">{formatShort(a.local_date)}</span> {a.name || sportLabel(a.sport_type)}
             </span>
-            <span className="shrink-0 text-xs text-zinc-400">{sportLabel(a.sport_type)} · {formatMinutes(a.moving_time_s / 60)}</span>
+            <span className="shrink-0 text-xs text-loam-400">{sportLabel(a.sport_type)} · {formatMinutes(a.moving_time_s / 60)}</span>
           </li>
         ))}
       </ul>

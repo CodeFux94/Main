@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Kennzahl-Kachel: Bezeichnung · Wert · optionale Veränderung · optionaler Zusatz. */
+/** Kennzahl: Bezeichnung · Wert · optionale Veränderung · optionaler Zusatz. Sitzt flach in einem gemeinsamen Raster. */
 export function StatTile({
   label,
   value,
@@ -18,19 +18,19 @@ export function StatTile({
   children?: ReactNode;
 }) {
   return (
-    <div className="card p-3.5">
-      <div className="text-xs text-zinc-400">{label}</div>
-      <div className="mt-1 flex items-baseline gap-1">
-        <span className="text-2xl font-semibold text-zinc-50">{value}</span>
-        {unit && <span className="text-sm text-zinc-400">{unit}</span>}
+    <div className="bg-loam-900 p-4">
+      <div className="text-xs text-loam-400">{label}</div>
+      <div className="mt-1.5 flex items-baseline gap-1">
+        <span className="num text-4xl text-loam-50">{value}</span>
+        {unit && <span className="text-sm text-loam-400">{unit}</span>}
       </div>
       {delta != null && (
-        <div className="mt-0.5 text-xs text-zinc-400">
+        <div className="mt-1 text-xs text-loam-400">
           {delta > 0 ? "▲" : delta < 0 ? "▼" : "■"} {delta > 0 ? "+" : ""}
           {delta} %
         </div>
       )}
-      {sub && <div className="mt-0.5 text-xs text-zinc-500">{sub}</div>}
+      {sub && <div className="mt-1 text-xs text-loam-500">{sub}</div>}
       {children}
     </div>
   );

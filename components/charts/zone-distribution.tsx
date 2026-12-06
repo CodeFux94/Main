@@ -23,7 +23,7 @@ export function ZoneDistribution({ title, zones, bounds }: Props) {
     <figure className="card">
       <figcaption className="mb-3 font-semibold">{title}</figcaption>
       {total === 0 ? (
-        <p className="text-sm text-zinc-500">Noch keine Herzfrequenzdaten in diesem Zeitraum.</p>
+        <p className="text-sm text-loam-500">Noch keine Herzfrequenzdaten in diesem Zeitraum.</p>
       ) : (
         <>
           <div
@@ -48,19 +48,19 @@ export function ZoneDistribution({ title, zones, bounds }: Props) {
           </div>
           <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-1 text-xs sm:grid-cols-3">
             {zones.map((z, i) => (
-              <li key={i} className="flex items-center gap-1.5 whitespace-nowrap text-zinc-400">
+              <li key={i} className="flex items-center gap-1.5 whitespace-nowrap text-loam-400">
                 <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: ZONE_COLORS[i] }} />
-                <span className="text-zinc-200">Z{i + 1}</span>
-                <span className="text-zinc-500">{ranges[i]}</span>
+                <span className="text-loam-200">Z{i + 1}</span>
+                <span className="text-loam-500">{ranges[i]}</span>
                 <span className="ml-auto tabular-nums">{formatMinutes(z / 60)}</span>
               </li>
             ))}
           </ul>
           {split && (
-            <p className="mt-3 text-xs text-zinc-400">
-              Locker (Z1–2) <b className="text-zinc-200">{split.easy} %</b> · Mittel (Z3){" "}
-              <b className="text-zinc-200">{split.moderate} %</b> · Hart (Z4–5){" "}
-              <b className="text-zinc-200">{split.hard} %</b>
+            <p className="mt-3 text-xs text-loam-400">
+              Locker (Z1–2) <b className="text-loam-200">{split.easy} %</b> · Mittel (Z3){" "}
+              <b className="text-loam-200">{split.moderate} %</b> · Hart (Z4–5){" "}
+              <b className="text-loam-200">{split.hard} %</b>
             </p>
           )}
         </>
