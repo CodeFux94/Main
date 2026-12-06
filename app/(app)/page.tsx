@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  addDays, diffDays, endOfWeek, formatDate, formatShort, isWithin, isoWeekNumber, startOfWeek, todayISO,
+  addDays, diffDays, endOfWeek, formatDate, formatMinutes, formatShort, isWithin, isoWeekNumber, startOfWeek, todayISO,
 } from "@/lib/dates";
 import { getActivities, getDeloads, getOverrides, getPhases, getRaces, getSessions, getSettings, requireUser } from "@/lib/data";
 import { phaseForDate, phaseWeek } from "@/lib/plan/generate";
@@ -9,6 +9,7 @@ import { PHASE_KIND_LABELS } from "@/lib/plan/types";
 import { deltaPct, lastWeeks, previousWeekToDate, type WeekStats } from "@/lib/metrics/weekly";
 import { PageHeader } from "@/components/page-header";
 import { SessionCard } from "@/components/session-card";
+import { ActivityLine } from "@/components/activity-line";
 import { StatTile } from "@/components/stat-tile";
 import { WeekColumns, type WeekColumn } from "@/components/charts/week-columns";
 import { ZoneDistribution } from "@/components/charts/zone-distribution";
@@ -40,7 +41,19 @@ export default async function DashboardPage() {
   const phase = phaseForDate(phases, today);
   const nextPhase = phases.find((p) => p.start_date > today);
   const deload = deloads.find((w) => isWithin(today, w.start_date, w.end_date));
-  const upcoming = sessions.filter((s) => s.date >= today && s.date <= to && !s.cancelled && sessionStatus(s, today) === "planned");
+  const upcoming = sessions.filter((s) => s.date > today && s.date <= to && !s.cancelled && sessionStatus(s, today) === "planned");
+
+  // Heute: geplante Einheiten des Tages (inkl. erledigter), heute erledigte Einheiten anderer Tage
+  // und Strava-Aktivitäten von heute, die keiner Einheit zugeordnet sind.
+  const todaySessions = sessions
+    .filter((s) => s.date === today || (s.activity?.local_date === today && !s.cancelled))
+    .sort((a, b) => (a.start_time ?? "").localeCompare(b.start_time ?? ""));
+  const matchedIds = new Set(sessions.map((s) => s.activity_id).filter((x) => x != null));
+  const todayActivities = activities.filter((a) => a.local_date === today);
+  const todayExtras = todayActivities.filter((a) => !matchedIds.has(a.id));
+  const todayOpen = todaySessions.filter((s) => !s.cancelled);
+  const todayDone = todayOpen.filter((s) => ["done", "shifted"].includes(sessionStatus(s, today))).length;
+  const todayMinutes = todayActivities.reduce((sum, a) => sum + a.moving_time_s / 60, 0);
   const sixWeekZones = weeks.reduce<number[]>((acc, w) => acc.map((x, i) => x + w.zoneSeconds[i]), [0, 0, 0, 0, 0]);
 
   const details = (w: WeekStats): [string, string][] => [
@@ -145,6 +158,35 @@ export default async function DashboardPage() {
         <StatTile label="Belastung (TRIMP)" value={nf(cur.trimp)} delta={deltaPct(cur.trimp, prev.trimp)} />
       </div>
       <p className="mt-1.5 text-[11px] text-zinc-600">Veränderung gegenüber der Vorwoche bis zum gleichen Wochentag</p>
+
+      <div className="card mt-3">
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <div className="label mb-0">Heute</div>
+          <div className="text-xs text-zinc-400">
+            {todayOpen.length > 0 && `${todayDone} von ${todayOpen.length} erledigt`}
+            {todayOpen.length > 0 && todayMinutes > 0 && " · "}
+            {todayMinutes > 0 && `${formatMinutes(todayMinutes)} aktiv`}
+          </div>
+        </div>
+        {todaySessions.length === 0 && todayExtras.length === 0 ? (
+          <p className="text-sm text-zinc-500">Ruhetag – nichts geplant.</p>
+        ) : (
+          <div className="space-y-2">
+            {todaySessions.map((s) => (
+              <div key={s.id}>
+                {s.date !== today && <div className="mb-1 text-xs text-zinc-500">geplant am {formatShort(s.date)}</div>}
+                <SessionCard session={s} status={sessionStatus(s, today)} hasOverride={overrideKeys.has(s.slot_key)} />
+              </div>
+            ))}
+            {todayExtras.map((a) => (
+              <div key={a.id} className="rounded-xl border border-dashed border-zinc-800 p-3">
+                <div className="mb-1 text-[11px] font-medium uppercase tracking-wide text-zinc-500">Zusätzliche Aktivität</div>
+                <ActivityLine a={a} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {upcoming.length > 0 && (
         <div className="card mt-3">

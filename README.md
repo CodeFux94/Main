@@ -206,7 +206,7 @@ Der Link enthält einen geheimen Schlüssel. Wenn er in falsche Hände gerät, e
 
 **Standardwoche:** Di Kraft A · Mi Kraft B · Do Intervalle · Fr Yoga & Mobility · Sa Enduro · So Gravel, Montag Ruhetag. Bis 6.12.2026 lagen die Intervalle mittwochs und Kraft B donnerstags; seit 7.12.2026 sind die beiden Tage getauscht, damit die Intervalle nicht direkt nach dem Beintag liegen. Umgesetzt über „Gültig ab/bis“ in der Standardwoche, vergangene Wochen bleiben unverändert.
 
-**Winterregel Laufintervalle** (`lib/plan/run-intervals.ts`): Bis zur Zeitumstellung am 28.3.2027 sind die Intervalle Laufeinheiten auf dem Laufband im Studio, weil es abends zu dunkel und kalt fürs Rad ist und kein Rollentrainer da ist. Jede Einheit bekommt die Anleitung als Notiz (auch im Kalender-Abo):
+**Winterregel Laufintervalle** (`lib/plan/run-intervals.ts`): Bis zur Zeitumstellung am 28.3.2027 sind die Intervalle Laufeinheiten auf dem Laufband im Studio (alternativ auf dem Indoor-Rad, wird ebenfalls erkannt), weil es abends zu dunkel und kalt fürs Rad ist und kein Rollentrainer da ist. Jede Einheit bekommt die Anleitung als Notiz (auch im Kalender-Abo):
 
 | Zeitraum | Hauptteil | Dauer |
 |---|---|---|
