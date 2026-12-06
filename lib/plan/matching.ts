@@ -16,6 +16,9 @@ export interface MatchActivity {
   sport_type: string;
   moving_time_s: number;
   zone_seconds: number[] | null;
+  /** Strava "Indoor" (Rollentrainer/Studio-Rad) */
+  trainer?: boolean | null;
+  distance_m?: number | null;
 }
 
 const RUNS = ["Run", "TrailRun", "VirtualRun"];
@@ -26,6 +29,10 @@ export const INTERVAL_MIN_HARD_SECONDS = 5 * 60;
 /** Maximaler Abstand (Tage) für eine verschobene Einheit – innerhalb derselben Woche. */
 export const MAX_SHIFT_DAYS = 2;
 
+/** Rad im Studio: VirtualRide oder eine als Indoor markierte bzw. GPS-lose Radfahrt. */
+export const isIndoorRide = (a: MatchActivity) =>
+  a.sport_type === "VirtualRide" || (RIDES.includes(a.sport_type) && (!!a.trainer || Number(a.distance_m ?? -1) === 0));
+
 const hardSeconds = (a: MatchActivity) => (a.zone_seconds ? (a.zone_seconds[3] ?? 0) + (a.zone_seconds[4] ?? 0) : 0);
 
 /**
@@ -33,9 +40,10 @@ const hardSeconds = (a: MatchActivity) => (a.zone_seconds ? (a.zone_seconds[3] ?
  * - Kraft: WeightTraining, Workout, Crossfit
  * - Yoga & Mobility: Yoga, Pilates
  * - Enduro: (E-)MountainBikeRide
- * - Gravel: GravelRide, Ride (auch MTB als Ersatz)
- * - Intervalle: VirtualRide (Indoor), Lauf (Laufband/draußen) oder Fahrt mit ≥ 5 min in Z4/Z5
- * - Ausdauer (Studio/Lauf): Lauf, Crosstrainer, Stepper, Rudern, Indoor-Rad
+ * - Gravel: GravelRide, Ride (auch MTB als Ersatz; Indoor-Rad nur notfalls)
+ * - Intervalle: Indoor-Rad, Lauf (Laufband) oder Fahrt mit ≥ 5 min in Z4/Z5
+ * - Ausdauer (Studio/Lauf, z. B. Studio-Alternative): Indoor-Rad, Lauf, Crosstrainer, Stepper, Rudern;
+ *   notfalls Workout/Kraft (der Rumpf-Teil der Studio-Alternative)
  * - Rennen: jede Radfahrt
  */
 export function typeScore(type: SessionType, a: MatchActivity): number {
@@ -48,16 +56,16 @@ export function typeScore(type: SessionType, a: MatchActivity): number {
     case "enduro":
       return ["MountainBikeRide", "EMountainBikeRide"].includes(s) ? 3 : 0;
     case "gravel":
+      if (isIndoorRide(a)) return s === "VirtualRide" ? 0 : 1;
       return s === "GravelRide" ? 3 : s === "Ride" ? 2 : ["MountainBikeRide", "EBikeRide"].includes(s) ? 1 : 0;
     case "intervals":
-      if (s === "VirtualRide") return 3;
+      if (isIndoorRide(a)) return 3;
       if (RUNS.includes(s)) return 2;
       if (RIDES.includes(s) && hardSeconds(a) >= INTERVAL_MIN_HARD_SECONDS) return 2;
       return 0;
     case "cardio":
-      if (RUNS.includes(s) || ["Elliptical", "StairStepper", "Rowing"].includes(s)) return 3;
-      if (s === "VirtualRide") return 2;
-      if (s === "Workout" || s === "Walk" || s === "Hike") return 1;
+      if (RUNS.includes(s) || ["Elliptical", "StairStepper", "Rowing"].includes(s) || isIndoorRide(a)) return 3;
+      if (["Workout", "WeightTraining", "Crossfit", "Walk", "Hike"].includes(s)) return 1;
       return 0;
     case "race":
       return RIDES.includes(s) ? 3 : 0;

@@ -143,8 +143,23 @@ describe("Zuordnung Aktivität ↔ Einheit", () => {
 
   it("Ausdauer (Studio/Lauf): Laufband, Crosstrainer, Rudern", () => {
     for (const t of ["Run", "VirtualRun", "Elliptical", "Rowing", "StairStepper"]) expect(typeScore("cardio", act(1, "x", t))).toBe(3);
-    expect(typeScore("cardio", act(1, "x", "VirtualRide"))).toBe(2);
+    expect(typeScore("cardio", act(1, "x", "VirtualRide"))).toBe(3);
     expect(typeScore("cardio", act(1, "x", "MountainBikeRide"))).toBe(0);
+  });
+
+  it("Studio-Alternative: Indoor-Rad (Strava „Indoor“ oder ohne Distanz) zählt, Kraft nur notfalls", () => {
+    expect(typeScore("cardio", act(1, "x", "Ride", { trainer: true, distance_m: 0 }))).toBe(3);
+    expect(typeScore("cardio", act(1, "x", "Ride", { distance_m: 0 }))).toBe(3);
+    expect(typeScore("cardio", act(1, "x", "Ride", { distance_m: 25000 }))).toBe(0);
+    expect(typeScore("cardio", act(1, "x", "WeightTraining"))).toBe(1);
+    expect(typeScore("intervals", act(1, "x", "Ride", { trainer: true }))).toBe(3);
+    expect(typeScore("gravel", act(1, "x", "Ride", { trainer: true }))).toBe(1);
+    // 6.12.2026: Studio-Alternative mit Indoor-Rad + Gewichtstraining am selben Tag → das Rad wird zugeordnet
+    const m = matchActivities(
+      [ses("c", "2026-12-06", "cardio")],
+      [act(1, "2026-12-06", "WeightTraining", { moving_time_s: 1375 }), act(2, "2026-12-06", "Ride", { trainer: true, distance_m: 0, moving_time_s: 4323 })],
+    );
+    expect(m.get("c")).toBe(2);
   });
 
   it("bevorzugt bei mehreren Kandidaten den passenderen Typ und dann die längere Aktivität", () => {
