@@ -8,7 +8,7 @@ import { countSessions, getActivities, getDeloads, getOverrides, getPhases, getR
 import { phaseForDate } from "@/lib/plan/generate";
 import { sessionStatus } from "@/lib/plan/status";
 import { TYPE_COLORS } from "@/lib/plan/style";
-import { PHASE_KIND_LABELS, SESSION_TYPE_LABELS, SESSION_TYPES, type ActivitySummary, type DeloadWeek, type Phase, type PlannedSession, type PlanOverride, type Race } from "@/lib/plan/types";
+import { SESSION_TYPE_LABELS, SESSION_TYPES, type ActivitySummary, type DeloadWeek, type Phase, type PlannedSession, type PlanOverride, type Race } from "@/lib/plan/types";
 import { ActivityLine } from "@/components/activity-line";
 import { PageHeader } from "@/components/page-header";
 import { SessionCard } from "@/components/session-card";
@@ -62,22 +62,30 @@ export default async function KalenderPage({ searchParams }: PageProps<"/kalende
       <PageHeader
         title="Kalender"
         action={
-          <div className="flex rounded-xl border border-loam-800 bg-loam-900 p-0.5 text-sm">
-            {(["monat", "woche"] as const).map((v) => (
-              <Link
-                key={v}
-                href={href(v, anchor)}
-                className={`rounded-lg px-3 py-1.5 ${view === v ? "bg-loam-700 font-semibold" : "text-loam-400"}`}
-              >
-                {v === "monat" ? "Monat" : "Woche"}
+          <div className="flex items-center gap-2">
+            {anchor !== today && (
+              <Link href={href(view, today)} className="btn-secondary min-h-9 px-3 py-1.5 text-sm">
+                Heute
               </Link>
-            ))}
+            )}
+            <div className="flex rounded-lg bg-loam-900 p-0.5 text-sm ring-1 ring-loam-800" role="group" aria-label="Ansicht">
+              {(["monat", "woche"] as const).map((v) => (
+                <Link
+                  key={v}
+                  href={href(v, anchor)}
+                  aria-current={view === v ? "true" : undefined}
+                  className={`rounded-md px-3 py-1.5 ${view === v ? "bg-loam-700 font-semibold text-loam-50" : "text-loam-400"}`}
+                >
+                  {v === "monat" ? "Monat" : "Woche"}
+                </Link>
+              ))}
+            </div>
           </div>
         }
       />
 
       {total === 0 && (
-        <div className="card mb-4 border-signal-900 bg-signal-950/30">
+        <div className="card mb-4 bg-signal-950/40 ring-signal-600/40">
           <p className="mb-3 text-sm">
             Es sind noch keine Einheiten angelegt. Erzeuge den Plan einmalig aus Phasen und Standardwoche.
           </p>
@@ -90,16 +98,11 @@ export default async function KalenderPage({ searchParams }: PageProps<"/kalende
           <IconChevronLeft />
         </Link>
         <div className="text-center">
-          <div className="text-lg font-semibold capitalize">{title}</div>
-          {subtitle && <div className="text-xs text-loam-400">{subtitle}</div>}
+          <div className="num text-3xl capitalize text-loam-50">{title}</div>
+          {subtitle && <div className="mt-1 text-xs text-loam-400">{subtitle}</div>}
         </div>
         <Link href={href(view, next)} className="btn-ghost p-2" aria-label="Weiter">
           <IconChevronRight />
-        </Link>
-      </div>
-      <div className="mb-4 flex justify-center">
-        <Link href={href(view, today)} className="btn-secondary px-3 py-1 text-xs">
-          Heute
         </Link>
       </div>
 
@@ -160,29 +163,33 @@ function MonthGrid(props: {
               >
                 {Number(d.slice(8))}
               </span>
-              {race && <span className="truncate text-[9px] font-bold text-yellow-300">🏁 Rennen</span>}
+              {race && <span className="truncate text-[10px] font-bold text-yellow-300">Rennen</span>}
               <div className="mt-auto flex flex-wrap gap-0.5">
                 {daySessions
                   .filter((s) => s.session_type !== "race")
                   .map((s) => {
                     const st = sessionStatus(s, today);
+                    const filled = st === "done" || st === "shifted";
+                    const color = TYPE_COLORS[s.session_type];
                     return (
                       <span
                         key={s.id}
                         title={s.title}
-                        className={`h-2 w-2 rounded-full ${st === "cancelled" ? "opacity-30" : ""} ${
-                          st === "missed" ? "ring-1 ring-red-500" : ""
-                        } ${st === "done" || st === "shifted" ? "ring-1 ring-emerald-300" : ""}`}
-                        style={{ background: TYPE_COLORS[s.session_type] }}
+                        className={`h-2.5 w-2.5 rounded-full ${st === "cancelled" ? "opacity-30" : ""}`}
+                        style={
+                          filled
+                            ? { background: color }
+                            : { boxShadow: `inset 0 0 0 2px ${color}${st === "missed" ? ", 0 0 0 1.5px #ef4444" : ""}` }
+                        }
                       >
-                        {(st === "done" || st === "shifted") && <span className="sr-only">erledigt</span>}
+                        {filled && <span className="sr-only">erledigt</span>}
                       </span>
                     );
                   })}
                 {extras
                   .filter((a) => a.local_date === d)
                   .map((a) => (
-                    <span key={a.id} title={`Zusätzlich: ${a.name}`} className="h-2 w-2 rounded-full border border-loam-400" />
+                    <span key={a.id} title={`Zusätzlich: ${a.name}`} className="h-2.5 w-2.5 rotate-45 bg-loam-400" />
                   ))}
               </div>
             </Link>
@@ -197,11 +204,11 @@ function MonthGrid(props: {
           </span>
         ))}
         <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full ring-1 ring-emerald-300" style={{ background: "#52525b" }} />
-          erledigt
+          <span className="h-2.5 w-2.5 rounded-full bg-loam-300" />
+          gefüllt = erledigt, hohl = offen
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full border border-loam-400" />
+          <span className="h-2.5 w-2.5 rotate-45 bg-loam-400" />
           zusätzlich
         </span>
       </div>
@@ -216,45 +223,51 @@ function WeekList(props: {
   const { from, today, sessions, phases, races, deloads, overrideKeys, overrideByKey, extras } = props;
   const deload = deloads.find((w) => isWithin(addDays(from, 3), w.start_date, w.end_date));
   return (
-    <div className="space-y-3">
+    <div className="space-y-1">
       {deload && (
-        <div className="rounded-xl border border-sky-900 bg-sky-950/40 px-3 py-2 text-sm text-sky-200">
+        <div className="mb-2 rounded-xl bg-sky-950/50 px-3 py-2 text-sm text-sky-200 ring-1 ring-sky-900">
           Entlastungswoche – Umfang {Math.round(deload.volume_factor * 100)} %
         </div>
       )}
-      {eachDay(from, addDays(from, 6)).map((d) => {
+      {eachDay(from, addDays(from, 6)).map((d, i) => {
         const phase = phaseForDate(phases, d);
         const race = races.find((r) => isWithin(d, r.start_date, r.end_date));
         const daySessions = sessions.filter((s) => s.date === d);
         const dayExtras = extras.filter((a) => a.local_date === d);
+        const isToday = d === today;
+        const empty = daySessions.length === 0 && dayExtras.length === 0;
         return (
           <section
             key={d}
-            className={`card ${d === today ? "border-signal-600" : ""} ${race ? "border-yellow-500 bg-yellow-950/20" : ""}`}
+            aria-label={formatLong(d)}
+            className={`grid grid-cols-[3.25rem_1fr] gap-3 rounded-xl p-2 ${isToday ? "bg-loam-900 ring-1 ring-signal-500/60" : ""}`}
           >
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className={`font-semibold ${d === today ? "text-signal-400" : ""}`}>{formatLong(d).replace(/ \d{4}$/, "")}</h2>
-              {phase && (
-                <span className="badge" style={{ background: `${phase.color}33`, color: phase.color }}>
-                  {phase.kind === "training" ? phase.name.split(" – ")[0] : PHASE_KIND_LABELS[phase.kind]}
-                </span>
+            <div className="pt-1 text-center">
+              <div className={`text-xs font-medium ${isToday ? "text-signal-400" : "text-loam-400"}`}>{WEEKDAY_SHORT[i]}</div>
+              <div className={`num text-4xl ${isToday ? "text-signal-400" : "text-loam-100"}`}>{Number(d.slice(8))}</div>
+            </div>
+            <div className="min-w-0 space-y-2 py-1">
+              {race && (
+                <div className="inline-block rounded-md bg-yellow-950/60 px-2 py-0.5 text-xs font-semibold text-yellow-300">
+                  Rennen{phase?.name ? ` · ${phase.name}` : ""}
+                </div>
+              )}
+              {empty ? (
+                <p className="pt-1.5 text-sm text-loam-500">{phase?.kind === "pause" ? "Pause" : "Ruhetag"}</p>
+              ) : (
+                <>
+                  {daySessions.map((s) => (
+                    <SessionCard key={s.id} session={s} status={sessionStatus(s, today)} hasOverride={overrideKeys.has(s.slot_key)} override={overrideByKey.get(s.slot_key)} />
+                  ))}
+                  {dayExtras.map((a) => (
+                    <div key={a.id} className="rounded-xl border border-dashed border-loam-700 p-3">
+                      <div className="mb-1 text-xs font-medium text-loam-400">Zusätzliche Aktivität</div>
+                      <ActivityLine a={a} />
+                    </div>
+                  ))}
+                </>
               )}
             </div>
-            {daySessions.length === 0 && dayExtras.length === 0 ? (
-              <p className="text-sm text-loam-500">{phase?.kind === "pause" ? "Pause" : "Ruhetag"}</p>
-            ) : (
-              <div className="space-y-2">
-                {daySessions.map((s) => (
-                  <SessionCard key={s.id} session={s} status={sessionStatus(s, today)} hasOverride={overrideKeys.has(s.slot_key)} override={overrideByKey.get(s.slot_key)} />
-                ))}
-                {dayExtras.map((a) => (
-                  <div key={a.id} className="rounded-xl border border-dashed border-loam-700 p-3">
-                    <div className="mb-1 text-xs font-medium text-loam-400">Zusätzliche Aktivität</div>
-                    <ActivityLine a={a} />
-                  </div>
-                ))}
-              </div>
-            )}
           </section>
         );
       })}
