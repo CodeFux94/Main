@@ -1,7 +1,7 @@
 // Studio-Alternative: lockere Ausdauer in Zone 2 + Rumpf und Griff, per Tipp übernehmbar.
 // - Enduro und Gravel: Winterregel, bei unter 5 °C oder Dunkelheit keine schweren Radfahrten draußen.
 // - Intervalle: wahlweise statt der Intervalle, z. B. wenn die Beine nicht frisch sind.
-// Im Studio gibt es kein Rad, daher Laufband, Stepper, Rudergerät oder Crosstrainer.
+// Geräte: Indoor-Rad, Laufband, Stepper, Rudergerät oder Crosstrainer.
 import type { PlannedSession, SessionType } from "./types";
 
 /** Unter dieser Temperatur (°C) keine schweren Radfahrten im Freien. */
@@ -49,7 +49,7 @@ export function indoorAlternative(s: Pick<PlannedSession, "session_type" | "targ
 
   const steps = [
     `${cardioMin === cardioMax ? cardioMin : `${cardioMin}–${cardioMax}`} min locker in Zone 2 (127–157 bpm), unterhalten muss noch gehen`,
-    "Geräte nach Lust kombinieren, z. B. Laufband mit Steigung, Stepper, Rudergerät, Crosstrainer – Puls bleibt die ganze Zeit in Z2",
+    "Geräte nach Lust kombinieren, z. B. Indoor-Rad, Laufband mit Steigung, Stepper, Rudergerät, Crosstrainer – Puls bleibt die ganze Zeit in Z2",
     reduced
       ? "Rumpf & Griff kurz (10 min): Dead Hangs 2× max, Farmer's Walk 2×30 m, Plank 2×45 s"
       : "Rumpf & Griff (15–20 min): Dead Hangs 3× max, Farmer's Walk 3×30 m, Plank 3×45 s, Pallof Press 3×10 je Seite",

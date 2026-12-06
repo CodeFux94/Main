@@ -118,7 +118,7 @@ export async function rematch(sb: SupabaseClient): Promise<number> {
   const from = addDays(sessions.reduce((m, s) => (s.date < m ? s.date : m), sessions[0].date), -3);
   const { data: acts, error: e2 } = await sb
     .from("activities")
-    .select("id, local_date, start_date_local, sport_type, moving_time_s, zone_seconds")
+    .select("id, local_date, start_date_local, sport_type, moving_time_s, zone_seconds, trainer, distance_m")
     .is("deleted_at", null)
     .gte("local_date", from)
     .range(0, 9999);
