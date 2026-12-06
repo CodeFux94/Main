@@ -1,4 +1,5 @@
-// Winterregel: Intervalle (ab 7.12.2026 donnerstags) als Laufeinheit auf dem Laufband im Studio,
+// Winterregel: Intervalle (ab 7.12.2026 donnerstags) als Laufeinheit auf dem Laufband im Studio
+// (alternativ Indoor-Rad im Studio),
 // solange es abends zu dunkel und kalt fürs Rad ist. Ab der Zeitumstellung wieder Gravel.
 import { isWithin, type ISODate } from "@/lib/dates";
 
@@ -37,7 +38,7 @@ export function runIntervalWorkout(d: ISODate, deload: boolean): RunWorkout | nu
     "10 min einlaufen",
     block.main,
     "5–10 min auslaufen",
-    "Auf dem Laufband im Studio",
+    "Auf dem Laufband im Studio – alternativ auf dem Indoor-Rad, gleiche Intervalle nach Puls",
   ];
   if (deload) parts.push("Entlastung: Anzahl der Intervalle halbieren");
   return {
