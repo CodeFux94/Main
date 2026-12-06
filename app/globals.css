@@ -28,6 +28,53 @@
 :root {
   color-scheme: dark;
   --bg: #0e1310;
+
+  /* Diagramme und Einheiten-Typen: eigene Werte je Darstellung */
+  --series: #3987e5;
+  --series-current: #86b6ef;
+  --range-fill: rgba(161, 161, 170, 0.1);
+  --range-line: #71717a;
+  --zone-1: #1c5cab; --zone-2: #2a78d6; --zone-3: #5598e7; --zone-4: #86b6ef; --zone-5: #b7d3f6;
+  --zone-t-1: #ffffff; --zone-t-2: #ffffff; --zone-t-3: #ffffff; --zone-t-4: #0b0b0b; --zone-t-5: #0b0b0b;
+  --t-strength: #a78bfa; --t-intervals: #f87171; --t-mobility: #2dd4bf; --t-enduro: #fb923c;
+  --t-gravel: #a3e635; --t-cardio: #60a5fa; --t-race: #facc15;
+}
+
+/* Hell: dieselben Namen, umgekehrte Reihenfolge. Alle Bauteile nutzen nur loam/signal, daher genügt dieser Block. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f1f3ec;
+
+  --color-loam-50: #0e1310;
+  --color-loam-100: #1a221d;
+  --color-loam-200: #2b362e;
+  --color-loam-300: #46534a;
+  --color-loam-400: #5c695f;
+  --color-loam-500: #6b776e;
+  --color-loam-600: #a9b2a7;
+  --color-loam-700: #cdd3c9;
+  --color-loam-800: #e3e7de;
+  --color-loam-900: #ffffff;
+  --color-loam-950: #f1f3ec;
+
+  --color-signal-300: #b01e5c;
+  --color-signal-400: #c9246a;
+  --color-signal-950: #ffe1ee;
+
+  --color-sky-200: #075985; --color-sky-300: #0369a1; --color-sky-900: #bae6fd; --color-sky-950: #e0f2fe;
+  --color-emerald-300: #047857; --color-emerald-400: #059669; --color-emerald-950: #d1fae5;
+  --color-red-300: #b91c1c; --color-red-400: #dc2626; --color-red-900: #fecaca; --color-red-950: #fee2e2;
+  --color-yellow-300: #a16207; --color-yellow-400: #ca8a04; --color-yellow-950: #fef3c7;
+  --color-amber-400: #b45309;
+
+  --series: #2a6fd0;
+  --series-current: #1a4a94;
+  --range-fill: rgba(100, 116, 139, 0.12);
+  --range-line: #94a3b8;
+  --zone-1: #b7d3f6; --zone-2: #86b6ef; --zone-3: #5598e7; --zone-4: #2a78d6; --zone-5: #1c5cab;
+  --zone-t-1: #0b0b0b; --zone-t-2: #0b0b0b; --zone-t-3: #ffffff; --zone-t-4: #ffffff; --zone-t-5: #ffffff;
+  --t-strength: #7c4ddb; --t-intervals: #dc2626; --t-mobility: #0d9488; --t-enduro: #ea580c;
+  --t-gravel: #65a30d; --t-cardio: #2563eb; --t-race: #ca8a04;
 }
 
 html,
@@ -70,7 +117,7 @@ body {
 }
 
 @utility btn-primary {
-  @apply btn bg-signal-500 text-loam-950 hover:bg-signal-400;
+  @apply btn bg-signal-500 text-[#0e1310] hover:bg-signal-600;
 }
 
 @utility btn-secondary {

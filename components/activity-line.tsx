@@ -1,11 +1,11 @@
 import { formatMinutes } from "@/lib/dates";
 import type { ActivitySummary } from "@/lib/plan/types";
 
-// HF-Zonen Z1–Z5 als geordnete, einfarbige Rampe (dunkel → hell = locker → hart),
-// geprüft mit dem Palette-Validator (ordinal, dunkle Fläche).
-export const ZONE_COLORS = ["#1c5cab", "#2a78d6", "#5598e7", "#86b6ef", "#b7d3f6"];
+// HF-Zonen Z1–Z5 als geordnete, einfarbige Rampe: locker → hart wird zum Seitenrand hin kontrastreicher
+// (dunkel: dunkel → hell, hell: hell → dunkel). Werte stehen in globals.css.
+export const ZONE_COLORS = ["var(--zone-1)", "var(--zone-2)", "var(--zone-3)", "var(--zone-4)", "var(--zone-5)"];
 /** Schriftfarbe auf der jeweiligen Zonenfarbe */
-export const ZONE_TEXT = ["#ffffff", "#ffffff", "#ffffff", "#0b0b0b", "#0b0b0b"];
+export const ZONE_TEXT = ["var(--zone-t-1)", "var(--zone-t-2)", "var(--zone-t-3)", "var(--zone-t-4)", "var(--zone-t-5)"];
 
 const SPORT_LABELS: Record<string, string> = {
   Ride: "Rad",

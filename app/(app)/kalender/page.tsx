@@ -158,7 +158,7 @@ function MonthGrid(props: {
               {phase && <span className="absolute inset-x-1 top-0 h-0.5 rounded" style={{ background: phase.color }} />}
               <span
                 className={`text-xs font-semibold ${
-                  d === today ? "flex h-5 w-5 items-center justify-center rounded-full bg-signal-500 text-loam-950" : ""
+                  d === today ? "flex h-5 w-5 items-center justify-center rounded-full bg-signal-500 text-[#0e1310]" : ""
                 }`}
               >
                 {Number(d.slice(8))}
@@ -280,7 +280,8 @@ function Legend({ phases }: { phases: Phase[] }) {
   return (
     <div className="mt-4 flex flex-wrap gap-2">
       {phases.map((p) => (
-        <span key={p.id} className="badge" style={{ background: `${p.color}26`, color: p.color }}>
+        <span key={p.id} className="badge gap-1.5 text-loam-200" style={{ background: `${p.color}26` }}>
+          <span className="h-2 w-2 rounded-full" style={{ background: p.color }} aria-hidden />
           {p.name}
         </span>
       ))}

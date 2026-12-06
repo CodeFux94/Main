@@ -1,13 +1,13 @@
 import type { SessionStatus, SessionType } from "./types";
 
 export const TYPE_COLORS: Record<SessionType, string> = {
-  strength: "#a78bfa", // violett
-  intervals: "#f87171", // rot
-  mobility: "#2dd4bf", // türkis
-  enduro: "#fb923c", // orange
-  gravel: "#a3e635", // limette
-  cardio: "#60a5fa", // blau
-  race: "#facc15", // gelb
+  strength: "var(--t-strength)", // violett
+  intervals: "var(--t-intervals)", // rot
+  mobility: "var(--t-mobility)", // türkis
+  enduro: "var(--t-enduro)", // orange
+  gravel: "var(--t-gravel)", // limette
+  cardio: "var(--t-cardio)", // blau
+  race: "var(--t-race)", // gelb
 };
 
 export const STATUS_CLASSES: Record<SessionStatus, string> = {
