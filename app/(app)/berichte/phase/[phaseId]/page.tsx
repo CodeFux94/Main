@@ -7,7 +7,7 @@ import { buildPhaseReport } from "@/lib/reports/build";
 import { getPhaseReport, loadReportContext } from "@/lib/reports/service";
 import { SESSION_TYPE_LABELS, PHASE_KIND_LABELS, type SessionType } from "@/lib/plan/types";
 import { PageHeader } from "@/components/page-header";
-import { StatTile } from "@/components/stat-tile";
+import { StatGrid, StatTile } from "@/components/stat-tile";
 import { ActionButton } from "@/components/action-button";
 import { ZoneDistribution } from "@/components/charts/zone-distribution";
 import { WeekColumns } from "@/components/charts/week-columns";
@@ -46,17 +46,17 @@ export default async function PhaseReportPage({ params }: PageProps<"/berichte/p
         {r.phase.focus && <span className="text-xs text-loam-500">Fokus: {r.phase.focus}</span>}
       </div>
       {!stored && (
-        <div className="card mb-3 border-sky-900 bg-sky-950/30 text-sm text-sky-200">
+        <div className="card mb-3 bg-sky-950/40 ring-sky-900 text-sm text-sky-200">
           {finished ? "Vorschau – der Phasenbericht wird automatisch gespeichert." : "Zwischenstand der laufenden Phase – der Bericht wird nach Phasenende gespeichert."}
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatGrid>
         <StatTile label="Einheiten erledigt" value={`${Math.round(r.completion * 100)} %`} sub={`${t.done}/${t.planned} · ${r.fulfilledWeeks} volle Wochen`} />
         <StatTile label="Stunden" value={nf(t.hours, 1)} unit="h" sub={t.plannedMaxH ? `Soll ${nf(t.plannedMinH)}–${nf(t.plannedMaxH)} h` : undefined} />
         <StatTile label="Höhenmeter" value={nf(t.elevation)} unit="hm" sub={`${nf(t.distanceKm)} km`} />
         <StatTile label="Belastung (TRIMP)" value={nf(t.trimp)} sub={`${t.activities} Aktivitäten`} />
-      </div>
+      </StatGrid>
 
       <div className="mt-3">
         <ReportInsights highlights={r.highlights} potentials={r.potentials} />
@@ -101,7 +101,7 @@ export default async function PhaseReportPage({ params }: PageProps<"/berichte/p
       </div>
 
       {r.next && (
-        <section className="card mt-3 border-signal-900/60">
+        <section className="card mt-3 ring-signal-600/40">
           <div className="label">Als Nächstes</div>
           <div className="font-semibold">{r.next.name}</div>
           <div className="text-sm text-loam-400">ab {formatDate(r.next.start_date)}{r.next.focus ? ` · Fokus: ${r.next.focus}` : ""}</div>

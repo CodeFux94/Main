@@ -5,6 +5,7 @@ import { getPhases, requireUser } from "@/lib/data";
 import { phaseForDate } from "@/lib/plan/generate";
 import { listReports, REPORTS_MIGRATION_HINT } from "@/lib/reports/service";
 import { PageHeader } from "@/components/page-header";
+import { IconChevronRight } from "@/components/icons";
 import { ActionButton } from "@/components/action-button";
 import { generateReportsAction } from "./actions";
 
@@ -22,90 +23,113 @@ export default async function BerichtePage() {
 
   return (
     <>
-      <PageHeader title="Berichte" subtitle="Jeden Montag automatisch – plus Phasenbericht am Ende jeder Phase" />
+      <PageHeader title="Berichte" subtitle="Jeden Montag automatisch, dazu ein Phasenbericht am Ende jeder Phase" />
 
       {missingSchema && <div className="card mb-4 text-sm text-amber-400">{REPORTS_MIGRATION_HINT}</div>}
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <Link href={`/berichte/woche/${current}`} className="card block hover:border-loam-600">
-          <div className="label">Laufende Woche</div>
-          <div className="font-semibold">Vorschau KW {isoWeekNumber(current)} →</div>
-          <div className="text-xs text-loam-500">
+      <div className="mb-8 grid gap-3 sm:grid-cols-2">
+        <Link href={`/berichte/woche/${current}`} className="card group block p-5 hover:bg-loam-800">
+          <div className="text-xs text-loam-400">Laufende Woche</div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="num text-5xl text-loam-50">KW {isoWeekNumber(current)}</span>
+            <span className="text-sm font-medium text-signal-400">Vorschau ansehen</span>
+          </div>
+          <div className="mt-1 text-xs text-loam-500">
             {formatDayMonth(current)}–{formatDate(addDays(current, 6))} · Stand jetzt, wird Montag gespeichert
           </div>
         </Link>
-        {running && running.kind !== "pause" && (
-          <Link href={`/berichte/phase/${running.id}`} className="card block hover:border-loam-600">
-            <div className="label">Laufende Phase</div>
-            <div className="font-semibold">Zwischenstand {running.name.split(" – ")[0]} →</div>
-            <div className="text-xs text-loam-500">bis {formatDate(running.end_date)} · Bericht folgt nach Phasenende</div>
-          </Link>
-        )}
-        <div className="card">
-          <div className="label">Archiv</div>
-          <div className="text-sm text-loam-400">
-            {weekly.length} {weekly.length === 1 ? "Wochenreview" : "Wochenreviews"} · {phase.length} {phase.length === 1 ? "Phasenbericht" : "Phasenberichte"}
-          </div>
-          {!missingSchema && (
-            <div className="mt-2">
-              <ActionButton action={generateReportsAction} label="Fehlende Berichte erstellen" className="btn-secondary px-3 py-1.5 text-xs" />
+        {running && running.kind !== "pause" ? (
+          <Link href={`/berichte/phase/${running.id}`} className="card block p-5 hover:bg-loam-800">
+            <div className="text-xs text-loam-400">Laufende Phase</div>
+            <div className="mt-1 flex items-center gap-2">
+              <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: running.color }} />
+              <span className="text-xl font-semibold leading-tight">{running.name.split(" – ")[0]}</span>
             </div>
-          )}
-        </div>
+            <div className="mt-1 text-xs text-loam-500">Zwischenstand ansehen · bis {formatDate(running.end_date)}, Bericht folgt nach Phasenende</div>
+          </Link>
+        ) : (
+          <div className="card p-5">
+            <div className="text-xs text-loam-400">Archiv</div>
+            <div className="mt-1 text-sm text-loam-300">
+              {weekly.length} {weekly.length === 1 ? "Wochenreview" : "Wochenreviews"} · {phase.length}{" "}
+              {phase.length === 1 ? "Phasenbericht" : "Phasenberichte"}
+            </div>
+          </div>
+        )}
       </div>
 
       {phase.length > 0 && (
-        <>
-          <h2 className="mb-2 text-lg font-semibold">Phasenberichte</h2>
-          <div className="mb-6 space-y-2">
+        <section className="mb-8" aria-labelledby="phasen-h">
+          <h2 id="phasen-h" className="mb-2 text-lg font-semibold">Phasenberichte</h2>
+          <ul className="divide-y divide-loam-800 overflow-hidden rounded-xl bg-loam-900 ring-1 ring-loam-800">
             {phase.map((p) => (
-              <Link key={p.phase_id} href={`/berichte/phase/${p.phase_id}`} className="card flex items-center gap-3 p-3.5 hover:border-loam-600">
-                <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: p.data.phase.color }} />
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold">{p.data.phase.name}</div>
-                  <div className="text-xs text-loam-500">
-                    {formatDate(p.data.phase.start_date)} – {formatDate(p.data.phase.end_date)} · {Math.round(p.data.completion * 100)} % erledigt ·{" "}
-                    {nf(p.data.totals.hours, 1)} h
+              <li key={p.phase_id}>
+                <Link href={`/berichte/phase/${p.phase_id}`} className="flex items-center gap-3 p-4 hover:bg-loam-800">
+                  <span className="h-8 w-1.5 shrink-0 rounded" style={{ background: p.data.phase.color }} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold">{p.data.phase.name}</div>
+                    <div className="text-xs text-loam-500">
+                      {formatDate(p.data.phase.start_date)} – {formatDate(p.data.phase.end_date)}
+                    </div>
                   </div>
-                </div>
-                <span className="text-loam-500">→</span>
-              </Link>
+                  <div className="text-right">
+                    <div className="num text-2xl text-loam-50">{Math.round(p.data.completion * 100)} %</div>
+                    <div className="text-xs text-loam-500">{nf(p.data.totals.hours, 1)} h</div>
+                  </div>
+                  <IconChevronRight width={18} className="shrink-0 text-loam-600" />
+                </Link>
+              </li>
             ))}
-          </div>
-        </>
+          </ul>
+        </section>
       )}
 
-      <h2 className="mb-2 text-lg font-semibold">Wochenreviews</h2>
-      {weekly.length === 0 ? (
-        <div className="card text-sm text-loam-500">
-          Noch keine Berichte. Das erste Wochenreview erscheint am Montag nach der ersten Trainingswoche.
+      <section aria-labelledby="wochen-h">
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <h2 id="wochen-h" className="text-lg font-semibold">Wochenreviews</h2>
+          {!missingSchema && (
+            <ActionButton action={generateReportsAction} label="Fehlende Berichte erstellen" className="btn-ghost -mr-3 px-3 py-1.5 text-xs" />
+          )}
         </div>
-      ) : (
-        <div className="space-y-2">
-          {weekly.map((w) => {
-            const d = w.data;
-            return (
-              <Link key={w.week_start} href={`/berichte/woche/${w.week_start}`} className="card block p-3.5 hover:border-loam-600">
-                <div className="flex items-baseline justify-between gap-2">
-                  <div className="font-semibold">
-                    KW {d.kw} <span className="text-sm font-normal text-loam-500">{formatDayMonth(d.weekStart)}–{formatDate(d.weekEnd)}</span>
-                  </div>
-                  {d.stats.planned > 0 && (
-                    <span className={`badge ${d.stats.done === d.stats.planned ? "bg-emerald-950 text-emerald-300" : "bg-loam-800 text-loam-300"}`}>
-                      {d.stats.done}/{d.stats.planned}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-0.5 text-xs text-loam-400">
-                  {d.phase?.name ?? "außerhalb des Plans"}
-                  {d.deload ? " · Entlastung" : ""} · {nf(d.stats.hours, 1)} h · {nf(d.stats.elevation)} hm · TRIMP {nf(d.stats.trimp)}
-                </div>
-                <div className="mt-1 truncate text-xs text-loam-500">✓ {d.highlights[0]}</div>
-              </Link>
-            );
-          })}
-        </div>
-      )}
+        {weekly.length === 0 ? (
+          <div className="card text-sm text-loam-500">
+            Noch keine Berichte. Das erste Wochenreview erscheint am Montag nach der ersten Trainingswoche.
+          </div>
+        ) : (
+          <ul className="divide-y divide-loam-800 overflow-hidden rounded-xl bg-loam-900 ring-1 ring-loam-800">
+            {weekly.map((w) => {
+              const d = w.data;
+              const full = d.stats.planned > 0 && d.stats.done === d.stats.planned;
+              return (
+                <li key={w.week_start}>
+                  <Link href={`/berichte/woche/${w.week_start}`} className="flex items-center gap-3 p-4 hover:bg-loam-800">
+                    <div className="w-14 shrink-0">
+                      <div className="text-xs text-loam-500">KW</div>
+                      <div className="num text-3xl text-loam-50">{d.kw}</div>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium">
+                        {formatDayMonth(d.weekStart)}–{formatDate(d.weekEnd)}
+                        {d.deload ? <span className="ml-2 text-xs font-normal text-sky-300">Entlastung</span> : null}
+                      </div>
+                      <div className="text-xs text-loam-400">
+                        {d.phase?.name ?? "außerhalb des Plans"} · {nf(d.stats.hours, 1)} h · {nf(d.stats.elevation)} hm · TRIMP {nf(d.stats.trimp)}
+                      </div>
+                      <div className="mt-0.5 truncate text-xs text-loam-500">{d.highlights[0]}</div>
+                    </div>
+                    {d.stats.planned > 0 && (
+                      <span className={`badge shrink-0 ${full ? "bg-emerald-950 text-emerald-300" : "bg-loam-800 text-loam-300"}`}>
+                        {d.stats.done}/{d.stats.planned}
+                      </span>
+                    )}
+                    <IconChevronRight width={18} className="shrink-0 text-loam-600" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </>
   );
 }

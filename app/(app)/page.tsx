@@ -10,7 +10,7 @@ import { deltaPct, lastWeeks, previousWeekToDate, type WeekStats } from "@/lib/m
 import { PageHeader } from "@/components/page-header";
 import { SessionCard } from "@/components/session-card";
 import { ActivityLine } from "@/components/activity-line";
-import { StatTile } from "@/components/stat-tile";
+import { StatGrid, StatTile } from "@/components/stat-tile";
 import { WeekColumns, type WeekColumn } from "@/components/charts/week-columns";
 import { ZoneDistribution } from "@/components/charts/zone-distribution";
 import { SeasonTrack } from "@/components/season-track";
@@ -197,15 +197,15 @@ export default async function DashboardPage() {
           Woche öffnen
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-loam-800 ring-1 ring-loam-800 md:grid-cols-4">
+      <StatGrid>
         <StatTile
           label="Einheiten Soll/Ist"
           value={`${cur.done}/${cur.planned}`}
           sub={cur.missed ? `${cur.missed} verpasst` : cur.planned ? "nichts verpasst" : "keine geplant"}
         >
           {cur.planned > 0 && (
-            <div className="mt-2 h-1.5 rounded-full bg-[#1c3a63]" role="meter" aria-valuenow={cur.done} aria-valuemin={0} aria-valuemax={cur.planned} aria-label="Erledigte Einheiten">
-              <div className="h-full rounded-full bg-[#3987e5]" style={{ width: `${(cur.done / cur.planned) * 100}%` }} />
+            <div className="mt-2 h-1.5 rounded-full bg-signal-950" role="meter" aria-valuenow={cur.done} aria-valuemin={0} aria-valuemax={cur.planned} aria-label="Erledigte Einheiten">
+              <div className="h-full rounded-full bg-signal-500" style={{ width: `${(cur.done / cur.planned) * 100}%` }} />
             </div>
           )}
         </StatTile>
@@ -218,7 +218,7 @@ export default async function DashboardPage() {
         />
         <StatTile label="Höhenmeter" value={nf(cur.elevation)} unit="hm" delta={deltaPct(cur.elevation, prev.elevation)} />
         <StatTile label="Belastung (TRIMP)" value={nf(cur.trimp)} delta={deltaPct(cur.trimp, prev.trimp)} />
-      </div>
+      </StatGrid>
       <p className="mt-1.5 text-[11px] text-loam-500">Veränderung gegenüber der Vorwoche bis zum gleichen Wochentag</p>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
