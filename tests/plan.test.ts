@@ -78,8 +78,8 @@ describe("Plan-Generator", () => {
     const taper = plan.filter((s) => s.date >= "2027-06-14" && s.date <= "2027-06-24");
     expect(taper.every((s) => s.volume_factor === 0.5)).toBe(true);
     const strength = taper.filter((s) => s.session_type === "strength").map((s) => s.date);
-    expect(strength).toEqual(["2027-06-15", "2027-06-17"]);
-    expect(byKey.get("2027-06-16|intervals")?.title).toBe("Intervalle kurz (Tapering)");
+    expect(strength).toEqual(["2027-06-15", "2027-06-16"]);
+    expect(byKey.get("2027-06-17|intervals")?.title).toBe("Intervalle kurz (Tapering)");
   });
 
   it("Renntage: nur Renn-Einheiten", () => {
@@ -125,7 +125,7 @@ describe("Status", () => {
 });
 
 describe("Winter: Laufintervalle statt Rad", () => {
-  it("Phase 1: Mittwoch ist Laufintervall mit Anleitung, 40–50 min", () => {
+  it("Phase 1 (vor dem Tausch noch mittwochs): Laufintervall mit Anleitung, 40–50 min", () => {
     const s = byKey.get("2026-11-18|intervals")!;
     expect(s).toMatchObject({ title: "Laufintervalle", target_min: 40, target_max: 50 });
     expect(s.note).toContain("6–8× 1–2 min");
@@ -133,23 +133,23 @@ describe("Winter: Laufintervalle statt Rad", () => {
   });
 
   it("Phase 2: Schwelle 3× 8–10 min im Januar, 3× 10–12 min im Februar", () => {
-    expect(byKey.get("2027-01-13|intervals")!.note).toContain("3× 8–10 min");
-    expect(byKey.get("2027-02-10|intervals")!.note).toContain("3× 10–12 min");
+    expect(byKey.get("2027-01-14|intervals")!.note).toContain("3× 8–10 min");
+    expect(byKey.get("2027-02-11|intervals")!.note).toContain("3× 10–12 min");
   });
 
   it("Entlastungswoche: Intervalle halbieren, Dauer auf 60 %", () => {
-    const s = byKey.get("2027-01-27|intervals")!;
+    const s = byKey.get("2027-01-28|intervals")!;
     expect(s.title).toBe("Laufintervalle (Entlastung)");
     expect(s.note).toContain("halbieren");
     expect([s.target_min, s.target_max]).toEqual([30, 35]);
   });
 
   it("März bis Zeitumstellung: 5× 3 min sehr hart", () => {
-    expect(byKey.get("2027-03-17|intervals")!.note).toContain("5× 3 min");
+    expect(byKey.get("2027-03-18|intervals")!.note).toContain("5× 3 min");
   });
 
-  it("ab 31.3.2027 wieder Rad-Intervalle laut Standardwoche", () => {
-    const s = byKey.get("2027-03-31|intervals")!;
+  it("ab 1.4.2027 (Do) wieder Rad-Intervalle laut Standardwoche", () => {
+    const s = byKey.get("2027-04-01|intervals")!;
     expect(s).toMatchObject({ title: "Intervalle", target_min: 60, target_max: 75, note: null });
   });
 });
@@ -191,5 +191,25 @@ describe("Einheit ändern (Art, Titel, Dauer, Uhrzeit)", () => {
     const s = moved.find((x) => x.slot_key === "2026-12-02|intervals")!;
     expect(s.session_type).toBe("intervals");
     expect(s.note).toMatch(/^Termin · 10 min einlaufen/);
+  });
+});
+
+describe("Tausch Mi/Do ab 7.12.2026", () => {
+  it("ab 7.12.: Di Kraft A, Mi Kraft B, Do Laufintervalle", () => {
+    const week = plan.filter((s) => s.original_date >= "2026-12-07" && s.original_date <= "2026-12-13");
+    expect(week.map((s) => [isoWeekday(s.date), s.title])).toEqual([
+      [2, "Kraft A"],
+      [3, "Kraft B"],
+      [4, "Laufintervalle"],
+      [5, "Yoga & Mobility"],
+      [6, "Enduro"],
+      [7, "Gravel Zone 2"],
+    ]);
+  });
+
+  it("ab April Rad-Intervalle donnerstags, mittwochs nie Intervalle", () => {
+    expect(byKey.get("2027-04-08|intervals")?.title).toBe("Intervalle");
+    const wedIntervals = plan.filter((s) => s.original_date >= "2026-12-07" && s.session_type === "intervals" && isoWeekday(s.original_date) === 3);
+    expect(wedIntervals).toHaveLength(0);
   });
 });

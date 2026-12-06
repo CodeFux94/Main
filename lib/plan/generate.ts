@@ -1,6 +1,6 @@
 import { diffDays, eachDay, isWithin, isoWeekday, type ISODate } from "@/lib/dates";
 import { runIntervalWorkout } from "./run-intervals";
-import { SESSION_TYPE_LABELS } from "./types";
+import { SESSION_TYPE_LABELS, templateValidOn } from "./types";
 import type { DeloadWeek, Phase, PlanOverride, PlannedSlot, Race, TemplateSession } from "./types";
 
 export interface PlanInput {
@@ -80,7 +80,7 @@ export function generatePlan(input: PlanInput): PlannedSlot[] {
     if (!phase || phase.kind === "pause" || phase.kind === "race") continue;
 
     const wd = isoWeekday(d);
-    for (const t of template.filter((x) => x.weekday === wd)) {
+    for (const t of template.filter((x) => x.weekday === wd && templateValidOn(x, d))) {
       let factor = 1;
       let title = t.title;
       let note: string | null = null;

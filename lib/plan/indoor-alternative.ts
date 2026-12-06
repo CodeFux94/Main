@@ -1,17 +1,22 @@
-// Winterregel: Bei unter 5 °C oder Dunkelheit keine schweren Radfahrten draußen.
-// Für Enduro- und Gravel-Einheiten gibt es deshalb eine Studio-Alternative
-// (lockere Ausdauer in Zone 2 + Rumpf und Griff), die man per Tipp übernehmen kann.
+// Studio-Alternative: lockere Ausdauer in Zone 2 + Rumpf und Griff, per Tipp übernehmbar.
+// - Enduro und Gravel: Winterregel, bei unter 5 °C oder Dunkelheit keine schweren Radfahrten draußen.
+// - Intervalle: wahlweise statt der Intervalle, z. B. wenn die Beine nicht frisch sind.
 // Im Studio gibt es kein Rad, daher Laufband, Stepper, Rudergerät oder Crosstrainer.
 import type { PlannedSession, SessionType } from "./types";
 
 /** Unter dieser Temperatur (°C) keine schweren Radfahrten im Freien. */
 export const INDOOR_BELOW_C = 5;
 
-/** Einheiten draußen auf dem Rad, für die es eine Studio-Alternative gibt. */
+/** Rad-Einheiten draußen (Winterregel). */
 const OUTDOOR_TYPES: SessionType[] = ["enduro", "gravel"];
+/** Einheiten, für die es eine Studio-Alternative gibt. */
+const ALTERNATIVE_TYPES: SessionType[] = [...OUTDOOR_TYPES, "intervals"];
 
 export const INDOOR_TITLE = "Studio-Alternative";
-export const INDOOR_REASON = `Studio-Alternative (unter ${INDOOR_BELOW_C} °C oder zu dunkel)`;
+/** Wann die Alternative gedacht ist (für Anzeige und Notiz). */
+export function indoorReason(type: SessionType): string {
+  return OUTDOOR_TYPES.includes(type) ? `bei unter ${INDOOR_BELOW_C} °C oder Dunkelheit` : "statt der Intervalle";
+}
 
 export interface IndoorWorkout {
   title: string;
@@ -26,9 +31,9 @@ export interface IndoorWorkout {
 
 const round5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
 
-/** Studio-Alternative für eine Rad-Einheit draußen – oder null, wenn es keine gibt. */
+/** Studio-Alternative für eine Einheit – oder null, wenn es keine gibt. */
 export function indoorAlternative(s: Pick<PlannedSession, "session_type" | "target_min" | "target_max" | "volume_factor">): IndoorWorkout | null {
-  if (!OUTDOOR_TYPES.includes(s.session_type)) return null;
+  if (!ALTERNATIVE_TYPES.includes(s.session_type)) return null;
 
   // Zone-2-Teil: 75–90 min, bei Entlastung/Tapering/Erholung entsprechend kürzer,
   // aber nie länger als die geplante Ausfahrt.

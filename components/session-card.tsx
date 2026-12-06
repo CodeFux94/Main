@@ -8,7 +8,7 @@ import {
   resetSessionAction,
   type ActionResult,
 } from "@/app/(app)/kalender/actions";
-import { INDOOR_BELOW_C, indoorAlternative } from "@/lib/plan/indoor-alternative";
+import { indoorAlternative, indoorReason } from "@/lib/plan/indoor-alternative";
 import { formatDayMonth, formatRange, formatShort, formatTime } from "@/lib/dates";
 import {
   EDITABLE_SESSION_TYPES,
@@ -48,7 +48,7 @@ export function SessionCard({ session: s, status, hasOverride, override: o, comp
   const moved = s.date !== s.original_date;
   const plannedType = plannedTypeOf(s.slot_key);
   const replaced = s.session_type !== "race" && s.session_type !== plannedType;
-  // Studio-Alternative nur für offene Rad-Einheiten draußen
+  // Studio-Alternative für offene Enduro-, Gravel- und Intervall-Einheiten
   const indoor = editable && !s.cancelled ? indoorAlternative(s) : null;
 
   return (
@@ -110,7 +110,7 @@ export function SessionCard({ session: s, status, hasOverride, override: o, comp
             Studio-Alternative
           </summary>
           <div className="mt-2 text-zinc-400">
-            {formatRange(indoor.min, indoor.max)} · bei unter {INDOOR_BELOW_C} °C oder Dunkelheit
+            {formatRange(indoor.min, indoor.max)} · {indoorReason(s.session_type)}
           </div>
           <ul className="mt-1 list-disc space-y-0.5 pl-4 text-zinc-300">
             {indoor.steps.map((step) => (

@@ -32,13 +32,15 @@ insert into public.deload_weeks (id, start_date, end_date, volume_factor) values
   ('c0000000-0000-4000-8000-000000000006', '2027-07-26', '2027-08-01', 0.6)
 on conflict (id) do nothing;
 
-insert into public.week_template (id, weekday, session_type, title, start_time, duration_min, duration_max) values
-  ('d0000000-0000-4000-8000-000000000001', 2, 'strength', 'Kraft A', '18:00', 45, 60),
-  ('d0000000-0000-4000-8000-000000000002', 3, 'intervals', 'Intervalle', '18:00', 60, 75),
-  ('d0000000-0000-4000-8000-000000000003', 4, 'strength', 'Kraft B', '18:00', 60, 60),
-  ('d0000000-0000-4000-8000-000000000004', 5, 'mobility', 'Yoga & Mobility', '18:00', 20, 30),
-  ('d0000000-0000-4000-8000-000000000005', 6, 'enduro', 'Enduro', '10:00', 150, 240),
-  ('d0000000-0000-4000-8000-000000000006', 7, 'gravel', 'Gravel Zone 2', '10:00', 90, 150)
+insert into public.week_template (id, weekday, session_type, title, start_time, duration_min, duration_max, valid_from, valid_until) values
+  ('d0000000-0000-4000-8000-000000000001', 2, 'strength', 'Kraft A', '18:00', 45, 60, null, null),
+  ('d0000000-0000-4000-8000-000000000002', 3, 'intervals', 'Intervalle', '18:00', 60, 75, null, '2026-12-06'),
+  ('d0000000-0000-4000-8000-000000000003', 4, 'strength', 'Kraft B', '18:00', 60, 60, null, '2026-12-06'),
+  ('d0000000-0000-4000-8000-000000000007', 3, 'strength', 'Kraft B', '18:00', 60, 60, '2026-12-07', null),
+  ('d0000000-0000-4000-8000-000000000008', 4, 'intervals', 'Intervalle', '18:00', 60, 75, '2026-12-07', null),
+  ('d0000000-0000-4000-8000-000000000004', 5, 'mobility', 'Yoga & Mobility', '18:00', 20, 30, null, null),
+  ('d0000000-0000-4000-8000-000000000005', 6, 'enduro', 'Enduro', '10:00', 150, 240, null, null),
+  ('d0000000-0000-4000-8000-000000000006', 7, 'gravel', 'Gravel Zone 2', '10:00', 90, 150, null, null)
 on conflict do nothing;
 
 insert into public.plan_overrides (slot_key, action, new_date, new_time, note) values

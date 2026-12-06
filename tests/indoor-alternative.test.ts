@@ -6,7 +6,7 @@ describe("Studio-Alternative (Winterregel unter 5 °C)", () => {
     const base = { target_min: 90, target_max: 150, volume_factor: 1 };
     expect(indoorAlternative({ ...base, session_type: "enduro" })).not.toBeNull();
     expect(indoorAlternative({ ...base, session_type: "gravel" })).not.toBeNull();
-    for (const t of ["strength", "intervals", "mobility", "cardio", "race"] as const)
+    for (const t of ["strength", "mobility", "cardio", "race"] as const)
       expect(indoorAlternative({ ...base, session_type: t })).toBeNull();
   });
 
@@ -23,5 +23,13 @@ describe("Studio-Alternative (Winterregel unter 5 °C)", () => {
     expect(w.steps.join(" ")).toMatch(/Rumpf & Griff kurz/);
     const short = indoorAlternative({ session_type: "gravel", target_min: 30, target_max: 45, volume_factor: 0.5 })!;
     expect(short.cardioMax).toBeLessThanOrEqual(45);
+  });
+});
+
+describe("Studio-Alternative für Intervalle", () => {
+  it("gibt es auch statt der Intervalle, nie länger als geplant", () => {
+    const w = indoorAlternative({ session_type: "intervals", target_min: 40, target_max: 50, volume_factor: 1 })!;
+    expect(w).not.toBeNull();
+    expect(w.cardioMax).toBe(50);
   });
 });

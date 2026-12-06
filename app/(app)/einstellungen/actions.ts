@@ -103,8 +103,11 @@ const schemas = {
       start_time: time,
       duration_min: int(5, 600, "Dauer min"),
       duration_max: int(5, 600, "Dauer max"),
+      valid_from: z.union([z.literal(""), date]).optional().transform((v) => v || null),
+      valid_until: z.union([z.literal(""), date]).optional().transform((v) => v || null),
     })
-    .refine((v) => v.duration_max >= v.duration_min, "Max-Dauer muss ≥ Min-Dauer sein."),
+    .refine((v) => v.duration_max >= v.duration_min, "Max-Dauer muss ≥ Min-Dauer sein.")
+    .refine((v) => !v.valid_from || !v.valid_until || v.valid_until >= v.valid_from, "„Gültig bis“ muss nach „Gültig ab“ liegen."),
 } as const;
 
 type PlanTable = keyof typeof schemas | "plan_overrides";
@@ -128,7 +131,7 @@ export async function savePlanRowAction(_: FormResult, fd: FormData): Promise<Fo
     ? await supabase.from(table).update(row).eq("id", id)
     : await supabase.from(table).insert(row);
   if (error) {
-    if (error.code === "23505") return { error: "An diesem Wochentag gibt es diesen Typ schon." };
+    if (error.code === "23505") return { error: "An diesem Wochentag gibt es diesen Typ mit gleichem „Gültig ab“ schon." };
     return { error: error.message };
   }
   try {
