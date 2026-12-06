@@ -10,8 +10,8 @@ export const INDOOR_BELOW_C = 5;
 /** Einheiten draußen auf dem Rad, für die es eine Studio-Alternative gibt. */
 const OUTDOOR_TYPES: SessionType[] = ["enduro", "gravel"];
 
-export const INDOOR_TITLE = "Studio-Alternative: Ausdauer Z2 + Rumpf";
-export const INDOOR_REASON = `Indoor-Alternative (unter ${INDOOR_BELOW_C} °C oder zu dunkel)`;
+export const INDOOR_TITLE = "Studio-Alternative";
+export const INDOOR_REASON = `Studio-Alternative (unter ${INDOOR_BELOW_C} °C oder zu dunkel)`;
 
 export interface IndoorWorkout {
   title: string;

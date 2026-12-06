@@ -107,10 +107,10 @@ export function SessionCard({ session: s, status, hasOverride, override: o, comp
       {!compact && indoor && mode === "view" && (
         <details className="mt-2 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2 text-xs">
           <summary className="cursor-pointer font-medium text-sky-300">
-            Zu kalt oder dunkel? Studio-Alternative (unter {INDOOR_BELOW_C} °C)
+            Studio-Alternative
           </summary>
           <div className="mt-2 text-zinc-400">
-            {indoor.title} · {formatRange(indoor.min, indoor.max)}
+            {formatRange(indoor.min, indoor.max)} · bei unter {INDOOR_BELOW_C} °C oder Dunkelheit
           </div>
           <ul className="mt-1 list-disc space-y-0.5 pl-4 text-zinc-300">
             {indoor.steps.map((step) => (
@@ -122,7 +122,7 @@ export function SessionCard({ session: s, status, hasOverride, override: o, comp
             disabled={pending}
             onClick={() => run(() => indoorAlternativeAction(s.slot_key))}
           >
-            Studio-Alternative übernehmen
+            Übernehmen
           </button>
         </details>
       )}
