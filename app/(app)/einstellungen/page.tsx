@@ -8,6 +8,7 @@ import { logoutAction } from "@/app/login/actions";
 import { IcsHint } from "../kalender/ics-hint";
 import { rotateIcsTokenAction, saveProfileAction, saveZonesAction } from "./actions";
 import { StravaSection } from "./strava-section";
+import { ThemeSwitch } from "@/components/theme-switch";
 
 export const metadata: Metadata = { title: "Einstellungen" };
 // Server Actions dieser Seite (Strava-Abgleich) dürfen bis zu 60 s laufen
@@ -21,6 +22,12 @@ export default async function EinstellungenPage({ searchParams }: PageProps<"/ei
   return (
     <>
       <PageHeader title="Einstellungen" subtitle={email ?? undefined} />
+
+      <section className="card mb-4">
+        <h2 className="mb-1 font-semibold">Darstellung</h2>
+        <p className="mb-3 text-xs text-loam-500">Gilt nur für dieses Gerät. „Automatisch“ folgt der Einstellung deines Geräts.</p>
+        <ThemeSwitch />
+      </section>
 
       <StravaSection status={typeof sp.strava === "string" ? sp.strava : undefined} webhookUrl={s.strava_webhook_url} />
 

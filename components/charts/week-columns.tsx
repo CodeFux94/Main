@@ -24,10 +24,10 @@ interface Props {
   rangeLabel?: string;
 }
 
-const SERIES = "#3987e5"; // Kategorie-Slot 1 (dunkel)
-const SERIES_CURRENT = "#86b6ef"; // hellere Stufe derselben Rampe = laufende Woche
-const RANGE_FILL = "rgba(161,161,170,0.10)";
-const RANGE_LINE = "#71717a";
+const SERIES = "var(--series)";
+const SERIES_CURRENT = "var(--series-current)"; // abgesetzte Stufe derselben Farbe = laufende Woche
+const RANGE_FILL = "var(--range-fill)";
+const RANGE_LINE = "var(--range-line)";
 
 function niceTicks(max: number): number[] {
   if (max <= 0) return [0];
