@@ -7,7 +7,7 @@ import { buildWeeklyReport } from "@/lib/reports/build";
 import { getWeeklyReport, loadReportContext } from "@/lib/reports/service";
 import { deltaPct } from "@/lib/metrics/weekly";
 import { PageHeader } from "@/components/page-header";
-import { StatTile } from "@/components/stat-tile";
+import { StatGrid, StatTile } from "@/components/stat-tile";
 import { ActionButton } from "@/components/action-button";
 import { ZoneDistribution } from "@/components/charts/zone-distribution";
 import { ExtraActivities, ReportInsights, SessionTable } from "@/components/report-parts";
@@ -56,7 +56,7 @@ export default async function WeeklyReportPage({ params }: PageProps<"/berichte/
       </div>
 
       {!stored && (
-        <div className="card mb-3 border-sky-900 bg-sky-950/30 text-sm text-sky-200">
+        <div className="card mb-3 bg-sky-950/40 ring-sky-900 text-sm text-sky-200">
           {weekStart === current
             ? "Vorschau der laufenden Woche – das endgültige Review wird am Montag automatisch gespeichert."
             : "Vorschau – für diese Woche ist noch kein Bericht gespeichert."}
@@ -68,12 +68,12 @@ export default async function WeeklyReportPage({ params }: PageProps<"/berichte/
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatGrid>
         <StatTile label="Einheiten Soll/Ist" value={`${s.done}/${s.planned}`} sub={s.missed ? `${s.missed} verpasst` : s.cancelled ? `${s.cancelled} abgesagt` : undefined} />
         <StatTile label="Stunden" value={nf(s.hours, 1)} unit="h" delta={deltaPct(s.hours, p.hours)} sub={s.plannedMaxH ? `Soll ${nf(s.plannedMinH, 1)}–${nf(s.plannedMaxH, 1)} h` : undefined} />
         <StatTile label="Höhenmeter" value={nf(s.elevation)} unit="hm" delta={deltaPct(s.elevation, p.elevation)} />
         <StatTile label="Belastung (TRIMP)" value={nf(s.trimp)} delta={deltaPct(s.trimp, p.trimp)} />
-      </div>
+      </StatGrid>
       <p className="mb-3 mt-1.5 text-[11px] text-loam-600">Veränderung gegenüber der kompletten Vorwoche</p>
 
       <ReportInsights highlights={r.highlights} potentials={r.potentials} />

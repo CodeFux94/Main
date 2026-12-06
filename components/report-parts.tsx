@@ -24,7 +24,7 @@ export function ReportInsights({ highlights, potentials }: { highlights: string[
         <ul className="space-y-2 text-sm">
           {potentials.map((t) => (
             <li key={t} className="flex gap-2">
-              <span className="mt-0.5 shrink-0 text-signal-400" aria-hidden>→</span>
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-signal-400" aria-hidden />
               <span>{t}</span>
             </li>
           ))}

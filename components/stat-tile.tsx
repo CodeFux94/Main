@@ -35,3 +35,12 @@ export function StatTile({
     </div>
   );
 }
+
+/** Rahmen für mehrere Kennzahlen: ein gemeinsames Raster statt einzelner Karten. */
+export function StatGrid({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-loam-800 ring-1 ring-loam-800 md:grid-cols-4">
+      {children}
+    </div>
+  );
+}
