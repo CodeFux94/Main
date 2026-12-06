@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/data";
 import { syncPlan } from "@/lib/plan/sync";
 import { isISODate } from "@/lib/dates";
 import { EDITABLE_SESSION_TYPES } from "@/lib/plan/types";
-import { INDOOR_REASON, indoorAlternative } from "@/lib/plan/indoor-alternative";
+import { indoorAlternative, indoorReason } from "@/lib/plan/indoor-alternative";
 
 export interface ActionResult {
   ok?: string;
@@ -120,8 +120,8 @@ export async function resetSessionAction(slotKey: string): Promise<ActionResult>
 }
 
 /**
- * Übernimmt für eine Enduro-/Gravel-Einheit die Studio-Alternative
- * (Winterregel: unter 5 °C oder zu dunkel keine schweren Radfahrten draußen).
+ * Übernimmt für eine Enduro-, Gravel- oder Intervall-Einheit die Studio-Alternative
+ * (Winterregel: unter 5 °C oder zu dunkel keine schweren Radfahrten draußen; Intervalle wahlweise).
  * Datum und Uhrzeit bleiben, die Einheit wird zu "Ausdauer (Studio/Lauf)".
  */
 export async function indoorAlternativeAction(slotKey: string): Promise<ActionResult> {
@@ -144,7 +144,7 @@ export async function indoorAlternativeAction(slotKey: string): Promise<ActionRe
       action: "move",
       new_date: s.date,
       new_time: s.start_time ? String(s.start_time).slice(0, 5) : null,
-      note: [INDOOR_REASON, ...w.steps].join(" · "),
+      note: [`Studio-Alternative (${indoorReason(s.session_type)})`, ...w.steps].join(" · "),
       new_session_type: "cardio",
       new_title: w.title,
       new_duration_min: w.min,

@@ -59,7 +59,7 @@ export async function getTemplate(sb: SupabaseClient): Promise<TemplateSession[]
     await sb.from("week_template").select("*").order("weekday").order("start_time"),
     "Standardwoche",
   ) as TemplateSession[];
-  return rows.map((r) => ({ ...r, start_time: time(r.start_time)! }));
+  return rows.map((r) => ({ ...r, start_time: time(r.start_time)!, valid_from: r.valid_from ?? null, valid_until: r.valid_until ?? null }));
 }
 
 export async function getOverrides(sb: SupabaseClient): Promise<PlanOverride[]> {

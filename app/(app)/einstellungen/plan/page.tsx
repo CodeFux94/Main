@@ -100,6 +100,9 @@ export default async function PlanEditPage() {
     </div>
   );
 
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+  const isPast = (t: (typeof template)[number]) => !!t.valid_until && t.valid_until < today;
+
   const templateFields = (t?: (typeof template)[number]) => (
     <div className="grid grid-cols-2 gap-2">
       <Field label="Wochentag">
@@ -116,6 +119,8 @@ export default async function PlanEditPage() {
       <Field label="Uhrzeit"><input type="time" name="start_time" defaultValue={t?.start_time ?? "18:00"} className="input" required /></Field>
       <Field label="Dauer min (Minuten)"><input type="number" name="duration_min" defaultValue={t?.duration_min ?? 60} className="input" required /></Field>
       <Field label="Dauer max (Minuten)"><input type="number" name="duration_max" defaultValue={t?.duration_max ?? 60} className="input" required /></Field>
+      <Field label="Gültig ab (optional)"><input type="date" name="valid_from" defaultValue={t?.valid_from ?? ""} className="input" /></Field>
+      <Field label="Gültig bis (optional)"><input type="date" name="valid_until" defaultValue={t?.valid_until ?? ""} className="input" /></Field>
     </div>
   );
 
@@ -148,8 +153,8 @@ export default async function PlanEditPage() {
         <details><summary className="cursor-pointer text-sm text-orange-400">+ Entlastungswoche hinzufügen</summary><div className="mt-2"><Row table="deload_weeks">{deloadFields()}</Row></div></details>
       </Section>
 
-      <Section title="Standardwoche" hint="Tage ohne Eintrag sind Ruhetage.">
-        {template.map((t) => <Row key={t.id} table="week_template" id={t.id}>{templateFields(t)}</Row>)}
+      <Section title="Standardwoche" hint="Tage ohne Eintrag sind Ruhetage. Mit „Gültig ab/bis“ lässt sich die Woche ab einem Datum ändern, ohne vergangene Wochen umzuschreiben. Abgelaufene Einträge stehen unten.">
+        {[...template].sort((a, b) => Number(isPast(a)) - Number(isPast(b))).map((t) => <Row key={t.id} table="week_template" id={t.id}>{templateFields(t)}</Row>)}
         <details><summary className="cursor-pointer text-sm text-orange-400">+ Einheit hinzufügen</summary><div className="mt-2"><Row table="week_template">{templateFields()}</Row></div></details>
       </Section>
 

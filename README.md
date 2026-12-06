@@ -34,8 +34,10 @@ Melde dich bei Supabase und Vercel am einfachsten mit „Continue with GitHub“
 1. Öffne links das Menü **SQL Editor** und klicke auf **New query**.
 2. Öffne hier im GitHub-Repo die Datei [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) und klicke auf das Kopier-Symbol („Copy raw file“).
 3. Füge den Inhalt im SQL Editor ein und klicke auf **Run**. Es sollte „Success. No rows returned“ erscheinen.
-4. Mache dasselbe mit [`supabase/seed.sql`](supabase/seed.sql). Damit landen Rennen, Phasen, Entlastungswochen, Standardwoche und Ausnahmen in der Datenbank.
-5. Außerdem [`supabase/migrations/0002_strava.sql`](supabase/migrations/0002_strava.sql) (Strava) [`supabase/migrations/0003_reports.sql`](supabase/migrations/0003_reports.sql) (Berichte) und [`supabase/migrations/0004_session_changes.sql`](supabase/migrations/0004_session_changes.sql) (Einheiten ändern) ausführen – in dieser Reihenfolge.
+4. Außerdem [`supabase/migrations/0002_strava.sql`](supabase/migrations/0002_strava.sql) (Strava), [`supabase/migrations/0003_reports.sql`](supabase/migrations/0003_reports.sql) (Berichte), [`supabase/migrations/0004_session_changes.sql`](supabase/migrations/0004_session_changes.sql) (Einheiten ändern) und [`supabase/migrations/0005_template_validity.sql`](supabase/migrations/0005_template_validity.sql) (Standardwoche mit Gültigkeit, Mi/Do-Tausch) ausführen – in dieser Reihenfolge.
+5. Zum Schluss [`supabase/seed.sql`](supabase/seed.sql). Damit landen Rennen, Phasen, Entlastungswochen, Standardwoche und Ausnahmen in der Datenbank.
+
+**Bestehende Installation:** nur die neueste Migration ausführen, die noch fehlt (aktuell `0005_template_validity.sql`), danach in der App **Einstellungen → Plan bearbeiten → Plan jetzt neu erzeugen**.
 
 Beide Skripte kannst du gefahrlos mehrfach ausführen.
 
@@ -148,7 +150,7 @@ Der Link enthält einen geheimen Schlüssel. Wenn er in falsche Hände gerät, e
   | Enduro | MountainBikeRide, EMountainBikeRide |
   | Gravel | GravelRide, Ride (notfalls MTB) |
   | Ausdauer (Studio/Lauf) | Run, VirtualRun, Elliptical, StairStepper, Rowing (auch VirtualRide, Workout, Walk) |
-  | Intervalle | VirtualRide (Indoor), Lauf (Run, TrailRun, VirtualRun – Laufband oder draußen) oder Fahrt mit mindestens 5 Minuten in Z4/Z5 |
+  | Intervalle | VirtualRide (Indoor), Lauf (Run, TrailRun, VirtualRun – Laufband) oder Fahrt mit mindestens 5 Minuten in Z4/Z5 |
   | Rennen | jede Radfahrt |
 
   Status: **erledigt** (Aktivität am Plantag), **verschoben** (bis 2 Tage daneben, gleiche Woche), **verpasst** (Tag vorbei, keine Aktivität). Nicht zugeordnete Aktivitäten erscheinen im Kalender als „zusätzlich“.
@@ -189,7 +191,7 @@ Der Link enthält einen geheimen Schlüssel. Wenn er in falsche Hände gerät, e
 ## Die App benutzen
 
 - **Kalender:** Monatsansicht mit farbigen Phasen, hervorgehobenen Rennen und Punkten für die Einheiten. Tippst du auf einen Tag, öffnet sich die Wochenansicht. Dort kannst du Einheiten **ändern** (Datum, Uhrzeit, Art des Trainings, Titel, Dauer, Notiz), **absagen** und **zurücksetzen**. Wird die Art geändert (z. B. Gravel → Yoga wegen Regen), zählt die neue Art für die Strava-Zuordnung und die Berichte; der Bericht zeigt „statt Gravel“ und wertet ersetzte statt ausgelassene Einheiten positiv.
-- **Studio-Alternative (Winterregel):** Unter 5 °C oder bei Dunkelheit keine schweren Radfahrten draußen. Jede offene Enduro- und Gravel-Einheit zeigt deshalb aufklappbar die **Studio-Alternative**: 75–90 min locker in Zone 2 (Laufband mit Steigung, Stepper, Rudergerät, Crosstrainer), dazu 15–20 min Rumpf & Griff und Faszienrolle. In Entlastungs-, Tapering- und Erholungswochen wird sie entsprechend kürzer. **Übernehmen** macht daraus mit einem Tipp eine Einheit „Ausdauer (Studio/Lauf)“ am selben Tag; im Bericht zählt sie als ersetzt statt ausgelassen. **Zurücksetzen** macht es rückgängig. Regel und Inhalt stehen in `lib/plan/indoor-alternative.ts`.
+- **Studio-Alternative (Winterregel):** Unter 5 °C oder bei Dunkelheit keine schweren Radfahrten draußen. Jede offene Enduro- und Gravel-Einheit zeigt deshalb aufklappbar die **Studio-Alternative**; bei den Intervallen gibt es sie ebenfalls, wahlweise statt der Intervalle: 75–90 min locker in Zone 2 (Laufband mit Steigung, Stepper, Rudergerät, Crosstrainer), dazu 15–20 min Rumpf & Griff und Faszienrolle. In Entlastungs-, Tapering- und Erholungswochen wird sie entsprechend kürzer. **Übernehmen** macht daraus mit einem Tipp eine Einheit „Ausdauer (Studio/Lauf)“ am selben Tag; im Bericht zählt sie als ersetzt statt ausgelassen. **Zurücksetzen** macht es rückgängig. Regel und Inhalt stehen in `lib/plan/indoor-alternative.ts`.
 - **Einstellungen:** FTP, Gewicht und HF-Zonen. Unter **Plan bearbeiten** änderst du Rennen, Phasen, Entlastungswochen und die Standardwoche. Nach jeder Änderung erzeugt die App den Plan automatisch neu. Deine manuellen Verschiebungen und Absagen bleiben dabei erhalten.
 
 ### Planregeln
@@ -202,7 +204,9 @@ Der Link enthält einen geheimen Schlüssel. Wenn er in falsche Hände gerät, e
 | Erholung | Yoga & Mobility und eine lockere Gravel-Ausfahrt (50 %) |
 | Pause | nichts |
 
-**Winterregel Laufintervalle** (`lib/plan/run-intervals.ts`): Bis zur Zeitumstellung am 28.3.2027 sind die Mittwochs-Intervalle Laufeinheiten (Laufband im Studio oder draußen), weil es abends zu dunkel und kalt fürs Rad ist und kein Rollentrainer da ist. Jede Einheit bekommt die Anleitung als Notiz (auch im Kalender-Abo):
+**Standardwoche:** Di Kraft A · Mi Kraft B · Do Intervalle · Fr Yoga & Mobility · Sa Enduro · So Gravel, Montag Ruhetag. Bis 6.12.2026 lagen die Intervalle mittwochs und Kraft B donnerstags; seit 7.12.2026 sind die beiden Tage getauscht, damit die Intervalle nicht direkt nach dem Beintag liegen. Umgesetzt über „Gültig ab/bis“ in der Standardwoche, vergangene Wochen bleiben unverändert.
+
+**Winterregel Laufintervalle** (`lib/plan/run-intervals.ts`): Bis zur Zeitumstellung am 28.3.2027 sind die Intervalle Laufeinheiten auf dem Laufband im Studio, weil es abends zu dunkel und kalt fürs Rad ist und kein Rollentrainer da ist. Jede Einheit bekommt die Anleitung als Notiz (auch im Kalender-Abo):
 
 | Zeitraum | Hauptteil | Dauer |
 |---|---|---|
@@ -211,7 +215,7 @@ Der Link enthält einen geheimen Schlüssel. Wenn er in falsche Hände gerät, e
 | Februar | Schwelle 3× 10–12 min Z4, je 3 min traben | 55–65 min |
 | März bis 28.3. | 5× 3 min sehr hart (Z4–Z5), je 3 min locker | 45–50 min |
 
-In Entlastungswochen: Intervalle halbieren, Dauer × 0,6. Ab Mi 31.3.2027 wieder Rad-Intervalle laut Standardwoche.
+In Entlastungswochen: Intervalle halbieren, Dauer × 0,6. Ab Do 1.4.2027 wieder Rad-Intervalle laut Standardwoche.
 
 Ausnahmen aus dem Seed:
 - So 22.11.26: Gravel entfällt.

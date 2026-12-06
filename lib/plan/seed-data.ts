@@ -37,11 +37,18 @@ export const SEED_DELOADS: DeloadWeek[] = [
 
 const T = (n: number) => `d0000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
 
+/** Ab diesem Tag: Mi Kraft B, Do Intervalle. */
+export const TEMPLATE_SWAP_FROM = "2026-12-07";
+const TEMPLATE_SWAP_FROM_PREV = "2026-12-06";
+
 // Montag = Ruhetag (kein Eintrag)
 export const SEED_TEMPLATE: TemplateSession[] = [
   { id: T(1), weekday: 2, session_type: "strength", title: "Kraft A", start_time: "18:00", duration_min: 45, duration_max: 60 },
-  { id: T(2), weekday: 3, session_type: "intervals", title: "Intervalle", start_time: "18:00", duration_min: 60, duration_max: 75 },
-  { id: T(3), weekday: 4, session_type: "strength", title: "Kraft B", start_time: "18:00", duration_min: 60, duration_max: 60 },
+  // Bis 6.12.2026: Mi Intervalle, Do Kraft B. Ab 7.12.2026 getauscht, damit die Intervalle nicht direkt nach dem Beintag liegen.
+  { id: T(2), weekday: 3, session_type: "intervals", title: "Intervalle", start_time: "18:00", duration_min: 60, duration_max: 75, valid_until: TEMPLATE_SWAP_FROM_PREV },
+  { id: T(3), weekday: 4, session_type: "strength", title: "Kraft B", start_time: "18:00", duration_min: 60, duration_max: 60, valid_until: TEMPLATE_SWAP_FROM_PREV },
+  { id: T(7), weekday: 3, session_type: "strength", title: "Kraft B", start_time: "18:00", duration_min: 60, duration_max: 60, valid_from: TEMPLATE_SWAP_FROM },
+  { id: T(8), weekday: 4, session_type: "intervals", title: "Intervalle", start_time: "18:00", duration_min: 60, duration_max: 75, valid_from: TEMPLATE_SWAP_FROM },
   { id: T(4), weekday: 5, session_type: "mobility", title: "Yoga & Mobility", start_time: "18:00", duration_min: 20, duration_max: 30 },
   { id: T(5), weekday: 6, session_type: "enduro", title: "Enduro", start_time: "10:00", duration_min: 150, duration_max: 240 },
   { id: T(6), weekday: 7, session_type: "gravel", title: "Gravel Zone 2", start_time: "10:00", duration_min: 90, duration_max: 150 },

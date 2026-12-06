@@ -65,6 +65,15 @@ export interface TemplateSession {
   start_time: string; // "18:00"
   duration_min: number;
   duration_max: number;
+  /** Gilt ab diesem Tag (leer = von Anfang an) */
+  valid_from?: ISODate | null;
+  /** Gilt bis einschließlich diesem Tag (leer = bis zum Ende) */
+  valid_until?: ISODate | null;
+}
+
+/** Gilt eine Vorlage-Einheit an diesem Tag? */
+export function templateValidOn(t: Pick<TemplateSession, "valid_from" | "valid_until">, d: ISODate): boolean {
+  return (!t.valid_from || d >= t.valid_from) && (!t.valid_until || d <= t.valid_until);
 }
 
 export interface PlanOverride {
