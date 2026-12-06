@@ -1,7 +1,14 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { cancelSessionAction, changeSessionAction, resetSessionAction, type ActionResult } from "@/app/(app)/kalender/actions";
+import {
+  cancelSessionAction,
+  changeSessionAction,
+  indoorAlternativeAction,
+  resetSessionAction,
+  type ActionResult,
+} from "@/app/(app)/kalender/actions";
+import { INDOOR_BELOW_C, indoorAlternative } from "@/lib/plan/indoor-alternative";
 import { formatDayMonth, formatRange, formatShort, formatTime } from "@/lib/dates";
 import {
   EDITABLE_SESSION_TYPES,
@@ -41,6 +48,8 @@ export function SessionCard({ session: s, status, hasOverride, override: o, comp
   const moved = s.date !== s.original_date;
   const plannedType = plannedTypeOf(s.slot_key);
   const replaced = s.session_type !== "race" && s.session_type !== plannedType;
+  // Studio-Alternative nur für offene Rad-Einheiten draußen
+  const indoor = editable && !s.cancelled ? indoorAlternative(s) : null;
 
   return (
     <div
@@ -93,6 +102,29 @@ export function SessionCard({ session: s, status, hasOverride, override: o, comp
             </button>
           )}
         </div>
+      )}
+
+      {!compact && indoor && mode === "view" && (
+        <details className="mt-2 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2 text-xs">
+          <summary className="cursor-pointer font-medium text-sky-300">
+            Studio-Alternative
+          </summary>
+          <div className="mt-2 text-zinc-400">
+            {formatRange(indoor.min, indoor.max)} · bei unter {INDOOR_BELOW_C} °C oder Dunkelheit
+          </div>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-zinc-300">
+            {indoor.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ul>
+          <button
+            className="btn-secondary mt-2 px-3 py-1.5 text-xs"
+            disabled={pending}
+            onClick={() => run(() => indoorAlternativeAction(s.slot_key))}
+          >
+            Übernehmen
+          </button>
+        </details>
       )}
 
       {mode === "change" && (

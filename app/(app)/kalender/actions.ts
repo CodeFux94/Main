@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/data";
 import { syncPlan } from "@/lib/plan/sync";
 import { isISODate } from "@/lib/dates";
 import { EDITABLE_SESSION_TYPES } from "@/lib/plan/types";
+import { INDOOR_REASON, indoorAlternative } from "@/lib/plan/indoor-alternative";
 
 export interface ActionResult {
   ok?: string;
@@ -116,4 +117,47 @@ export async function resetSessionAction(slotKey: string): Promise<ActionResult>
   await syncPlan(supabase);
   refresh();
   return { ok: "Einheit wiederhergestellt." };
+}
+
+/**
+ * Übernimmt für eine Enduro-/Gravel-Einheit die Studio-Alternative
+ * (Winterregel: unter 5 °C oder zu dunkel keine schweren Radfahrten draußen).
+ * Datum und Uhrzeit bleiben, die Einheit wird zu "Ausdauer (Studio/Lauf)".
+ */
+export async function indoorAlternativeAction(slotKey: string): Promise<ActionResult> {
+  const { supabase } = await requireUser();
+  const key = slotKeySchema.safeParse(slotKey);
+  if (!key.success) return { error: "Ungültige Einheit." };
+  const { data: s, error: loadError } = await supabase
+    .from("planned_sessions")
+    .select("slot_key, date, start_time, session_type, target_min, target_max, volume_factor")
+    .eq("slot_key", key.data)
+    .maybeSingle();
+  if (loadError) return { error: loadError.message };
+  if (!s) return { error: "Einheit nicht gefunden." };
+  const w = indoorAlternative(s);
+  if (!w) return { error: "Für diese Einheit gibt es keine Studio-Alternative." };
+
+  const { error } = await supabase.from("plan_overrides").upsert(
+    {
+      slot_key: key.data,
+      action: "move",
+      new_date: s.date,
+      new_time: s.start_time ? String(s.start_time).slice(0, 5) : null,
+      note: [INDOOR_REASON, ...w.steps].join(" · "),
+      new_session_type: "cardio",
+      new_title: w.title,
+      new_duration_min: w.min,
+      new_duration_max: w.max,
+    },
+    { onConflict: "slot_key" },
+  );
+  if (error) {
+    if (/new_session_type|new_title|new_duration|column/.test(error.message))
+      return { error: "Datenbank noch nicht aktualisiert: bitte supabase/migrations/0004_session_changes.sql im Supabase SQL Editor ausführen." };
+    return { error: error.message };
+  }
+  await syncPlan(supabase);
+  refresh();
+  return { ok: "Studio-Alternative übernommen." };
 }
