@@ -9,6 +9,9 @@ import { IcsHint } from "../kalender/ics-hint";
 import { rotateIcsTokenAction, saveProfileAction, saveZonesAction } from "./actions";
 import { StravaSection } from "./strava-section";
 import { ThemeSwitch } from "@/components/theme-switch";
+import { PushSettings } from "@/components/push-settings";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getVapid, PUSH_MIGRATION_HINT } from "@/lib/push";
 
 export const metadata: Metadata = { title: "Einstellungen" };
 // Server Actions dieser Seite (Strava-Abgleich) dürfen bis zu 60 s laufen
@@ -18,6 +21,12 @@ export default async function EinstellungenPage({ searchParams }: PageProps<"/ei
   const { supabase, email } = await requireUser();
   const s = await getSettings(supabase);
   const sp = await searchParams;
+  const admin = createAdminClient();
+  const vapid = await getVapid(admin).catch(() => null);
+  const pushReady = vapid && !("missingSchema" in vapid);
+  const { data: pushSubs } = pushReady
+    ? await supabase.from("push_subscriptions").select("endpoint, notify_daily, notify_weekly")
+    : { data: [] };
 
   return (
     <>
@@ -27,6 +36,15 @@ export default async function EinstellungenPage({ searchParams }: PageProps<"/ei
         <h2 className="mb-1 font-semibold">Darstellung</h2>
         <p className="mb-3 text-xs text-loam-500">Gilt nur für dieses Gerät. „Automatisch“ folgt der Einstellung deines Geräts.</p>
         <ThemeSwitch />
+      </section>
+
+      <section className="card mb-4">
+        <h2 className="mb-3 font-semibold">Benachrichtigungen</h2>
+        <PushSettings
+          publicKey={pushReady ? vapid.publicKey : null}
+          hint={vapid && "missingSchema" in vapid ? PUSH_MIGRATION_HINT : vapid ? undefined : "Benachrichtigungen sind gerade nicht erreichbar."}
+          subs={pushSubs ?? []}
+        />
       </section>
 
       <StravaSection status={typeof sp.strava === "string" ? sp.strava : undefined} webhookUrl={s.strava_webhook_url} />

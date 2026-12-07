@@ -34,10 +34,10 @@ Melde dich bei Supabase und Vercel am einfachsten mit „Continue with GitHub“
 1. Öffne links das Menü **SQL Editor** und klicke auf **New query**.
 2. Öffne hier im GitHub-Repo die Datei [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) und klicke auf das Kopier-Symbol („Copy raw file“).
 3. Füge den Inhalt im SQL Editor ein und klicke auf **Run**. Es sollte „Success. No rows returned“ erscheinen.
-4. Außerdem [`supabase/migrations/0002_strava.sql`](supabase/migrations/0002_strava.sql) (Strava), [`supabase/migrations/0003_reports.sql`](supabase/migrations/0003_reports.sql) (Berichte), [`supabase/migrations/0004_session_changes.sql`](supabase/migrations/0004_session_changes.sql) (Einheiten ändern) und [`supabase/migrations/0005_template_validity.sql`](supabase/migrations/0005_template_validity.sql) (Standardwoche mit Gültigkeit, Mi/Do-Tausch) ausführen – in dieser Reihenfolge.
+4. Außerdem [`supabase/migrations/0002_strava.sql`](supabase/migrations/0002_strava.sql) (Strava), [`supabase/migrations/0003_reports.sql`](supabase/migrations/0003_reports.sql) (Berichte), [`supabase/migrations/0004_session_changes.sql`](supabase/migrations/0004_session_changes.sql) (Einheiten ändern) und [`supabase/migrations/0005_template_validity.sql`](supabase/migrations/0005_template_validity.sql) (Standardwoche mit Gültigkeit, Mi/Do-Tausch) und [`supabase/migrations/0006_push.sql`](supabase/migrations/0006_push.sql) (Benachrichtigungen) ausführen – in dieser Reihenfolge.
 5. Zum Schluss [`supabase/seed.sql`](supabase/seed.sql). Damit landen Rennen, Phasen, Entlastungswochen, Standardwoche und Ausnahmen in der Datenbank.
 
-**Bestehende Installation:** nur die neueste Migration ausführen, die noch fehlt (aktuell `0005_template_validity.sql`), danach in der App **Einstellungen → Plan bearbeiten → Plan jetzt neu erzeugen**.
+**Bestehende Installation:** nur die neueste Migration ausführen, die noch fehlt (aktuell `0006_push.sql`), danach in der App **Einstellungen → Plan bearbeiten → Plan jetzt neu erzeugen**.
 
 Beide Skripte kannst du gefahrlos mehrfach ausführen.
 
@@ -289,3 +289,7 @@ tests/              Vitest-Tests
 - Die Strava-Tokens liegen in einer Tabelle ohne RLS-Policy und sind damit nur für den Server lesbar.
 - Webhook-Inhalte werden nie blind übernommen: Die App lädt jede gemeldete Aktivität direkt bei Strava nach.
 - Der Cron-Endpunkt verlangt `CRON_SECRET`. Vercel sendet ihn automatisch mit.
+
+## Benachrichtigungen (iPhone)
+
+Unter **Einstellungen → Benachrichtigungen** aktivieren. Auf dem iPhone muss die App dafür auf dem Home-Bildschirm liegen (iOS 16.4 oder neuer). Es gibt zwei Arten: eine Erinnerung am Morgen (ca. 8 Uhr) mit allen offenen Einheiten des Tages und die Meldung „Wochenreview ist da“ am Montag. Beide laufen im bestehenden Tages- bzw. Montags-Job. Das Schlüsselpaar für den Versand erzeugt die App beim ersten Aufruf selbst und legt es in der Datenbank ab (`push_config`, nur mit Secret Key lesbar). Zusätzliche Umgebungsvariablen sind nicht nötig.
