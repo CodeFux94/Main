@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { runSync } from "@/lib/strava/sync";
 import { generateDueReports } from "@/lib/reports/service";
 import { todayISO } from "@/lib/dates";
+import { notifyToday, notifyWeeklyReport } from "@/lib/push-jobs";
 
 export function cronAuthorized(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -24,6 +25,14 @@ export async function runCronJob() {
     out.reports = await generateDueReports(admin, todayISO());
   } catch (e) {
     out.reports = { error: (e as Error).message };
+  }
+  try {
+    out.push = {
+      weekly: await notifyWeeklyReport(admin, todayISO()),
+      daily: await notifyToday(admin, todayISO()),
+    };
+  } catch (e) {
+    out.push = { error: (e as Error).message };
   }
   return out;
 }
