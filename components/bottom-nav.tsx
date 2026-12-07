@@ -17,7 +17,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Hauptnavigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-loam-800 bg-loam-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:inset-x-auto md:inset-y-0 md:left-0 md:w-56 md:border-r md:border-t-0 md:pb-0"
+      className="sticky bottom-0 z-40 border-t border-loam-800 bg-loam-950 pb-[env(safe-area-inset-bottom)] md:fixed md:inset-x-auto md:inset-y-0 md:left-0 md:w-56 md:border-r md:border-t-0 md:pb-0"
     >
       <div className="hidden px-5 pb-6 pt-8 md:block">
         <div className="num text-3xl text-loam-50">
